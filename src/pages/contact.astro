@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ContactSection from '../components/ContactSection.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<Base snap title="Contact us | ANK - Knitwear Manufacturer in India" description="Tell us about your T-shirt collection, quantities and timeline.">
+  <SiteHeader label="contact us" centred />
+  <main>
+    <ContactSection />
+  </main>
+  <SiteFooter />
+</Base>
+
+<script>
+  // Mouse wheel and keys: one scroll down brings the footer in and the bar slides
+  // away together (owner, 17 Nov 2026: was two steps); one scroll up goes back to
+  // the top with the bar. Touch screens scroll as normal.
+  const nav = document.querySelector<HTMLElement>('.nav');
+  let last = 0;
+  let lastStep = 0;
+  let busy = false;
+  // the site menu covers the page: leave the page where it is while it's open
+  const menuOpen = () => document.documentElement.classList.contains('menu-open');
+  // phones: the page is taller than one screen, so it scrolls as normal
+  const phone = window.matchMedia('(max-width: 767px), (max-width: 1199px) and (orientation: portrait)');
+  const go = (dir: number) => {
+    if (busy || !nav) return;
+    busy = true;
+    window.setTimeout(() => (busy = false), 700);
+    if (dir > 0) {
+      nav.setAttribute('data-hidden', '');
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    } else {
+      nav.removeAttribute('data-hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (phone.matches || menuOpen() || Math.abs(e.deltaY) < 2) return;
+      // a message box with more text than fits scrolls its own text
+      const box = (e.target as HTMLElement).closest?.('textarea');
+      if (box && box.scrollHeight > box.clientHeight) return;
+      e.preventDefault();
+      // one step per flick: ignore the trailing wheel events of the same gesture,
+      // but if the wheel keeps going (trackpads never pause), take the next step
+      // once the last one has finished, so the footer always arrives
+      const now = performance.now();
+      const fresh = now - last > 250 || now - lastStep > 750;
+      last = now;
+      if (fresh) {
+        lastStep = now;
+        go(Math.sign(e.deltaY));
+      }
+    },
+    { passive: false },
+  );
+  window.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (phone.matches || menuOpen()) return;
+    if (t.closest?.('input, textarea, select, button, a')) return;
+    if (['PageDown', 'ArrowDown', ' '].includes(e.key)) {
+      e.preventDefault();
+      go(1);
+    } else if (['PageUp', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      go(-1);
+    }
+  });
+</script>
+

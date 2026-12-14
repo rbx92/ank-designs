@@ -1,0 +1,168 @@
+/* Styles for the cloth rail, as in client-website/src/app/globals.css.
+   Tailwind reads only this folder, so the rest of the site keeps its own styles,
+   and the browser reset (preflight) is left out on purpose. */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+@import "tw-animate-css";
+@source "./";
+
+:root {
+  --paper: #f0f2f1; /* the site's mist, same as the section above */
+  --ink: #11163f;
+  --muted: #4f5380;
+  --line: #d9dcf2;
+  --blue: #2b3fd6;
+}
+
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-ring: var(--blue);
+}
+
+/* ANK: the lifted piece's spec sheet (owner pick, 17 Nov 2026). The dialog sits
+   outside the rail section, so these styles are global. */
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--navy);
+  text-align: left;
+}
+.spec-name {
+  margin: 0;
+  font-family: 'PP Neue Montreal', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(30px, 2.6vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.spec-colour {
+  margin: -10px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #606060;
+}
+.spec-swatch {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin-top: -6px;
+  border-radius: 50%;
+  /* a thin ring so pale colours still show on the grey */
+  box-shadow: inset 0 0 0 1px rgb(50 52 70 / 0.2);
+}
+.spec-rows {
+  margin: 6px 0 0;
+}
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgb(50 52 70 / 0.16);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.spec-row:first-child {
+  border-top: 1px solid rgb(50 52 70 / 0.16);
+}
+.spec-row dt {
+  color: #606060;
+}
+.spec-row dd {
+  margin: 0;
+  text-align: right;
+}
+.spec-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 10px;
+}
+/* the same pill as "request a sample" on the rail: navy outline and words;
+   navy sweeps in on hover with lime words */
+.spec-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 2px solid var(--navy);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--navy);
+  font-size: 16px;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out);
+}
+.spec-cta .rail-cta-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--navy);
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms var(--ease-out);
+}
+.spec-cta .rail-cta-text {
+  transition: color 260ms var(--ease-out);
+}
+.spec-cta:active {
+  transform: scale(0.97);
+}
+.spec-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: rgb(50 52 70 / 0.08);
+}
+.spec-seg button {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 260ms var(--ease-out), color 260ms var(--ease-out);
+}
+.spec-seg button[aria-pressed='true'] {
+  background: var(--navy);
+  color: #fff;
+}
+.spec-cta:focus-visible,
+.spec-seg button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spec-cta:hover .rail-cta-fill {
+    transform: scaleX(1);
+  }
+  .spec-cta:hover .rail-cta-text {
+    color: var(--lime);
+  }
+  .spec-seg button:not([aria-pressed='true']):hover {
+    background: rgb(50 52 70 / 0.08);
+  }
+}
+/* phones: the sheet sits under the piece, full width */
+@media (max-width: 767px) {
+  .spec {
+    gap: 14px;
+  }
+  .spec-colour {
+    margin-top: -8px;
+  }
+}

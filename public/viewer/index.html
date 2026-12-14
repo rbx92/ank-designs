@@ -1,0 +1,962 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ANK Fabric Viewer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>@font-face{font-family:'PP Neue Montreal';src:url('/fonts/PPNeueMontreal-Regular.woff2') format('woff2');font-weight:400}@font-face{font-family:'PP Neue Montreal';src:url('/fonts/PPNeueMontreal-Medium.woff2') format('woff2');font-weight:500 900}</style>
+<style>
+/* Layout: viewer stage on the left, controls on the right; stacks on phones. Tokens from the ANK home page plan. */
+:root {
+  --bg: #f0f2f1;
+  --surface: #f0f2f1;
+  --stage: #f0f2f1;
+  --ink: #323446;
+  --muted: #575860;
+  --line: #D9DCE3;
+  --cobalt: #323446;
+  --cobalt-tint: #d4f28b;
+  --marigold: #d4f28b;
+  --font: 'PP Neue Montreal', 'Helvetica Neue', Arial, sans-serif;
+}
+@media (prefers-color-scheme: no-such-scheme) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1220; --surface: #171B2C; --stage: #1A1F33; --ink: #E9EBF2; --muted: #A3A8B8;
+    --line: #2C3247; --cobalt: #8EA0FF; --cobalt-tint: #222A4F; --marigold: #d4f28b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1220; --surface: #171B2C; --stage: #1A1F33; --ink: #E9EBF2; --muted: #A3A8B8;
+  --line: #2C3247; --cobalt: #8EA0FF; --cobalt-tint: #222A4F; --marigold: #d4f28b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { overflow: hidden; }
+main.wrap { padding-top: 0 !important; }
+.viewer { margin-top: 0 !important; align-items: start !important; }
+.panel legend { margin-top: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1240px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.brand { margin: 0; font-size: 17px; }
+.brand b { font-stretch: 125%; font-weight: 900; font-size: 22px; letter-spacing: 0.02em; margin-right: 4px; }
+.badge { font-size: 13px; font-weight: 600; color: var(--muted); border: 1.5px dashed var(--muted); border-radius: 4px; padding: 4px 10px; }
+main { padding-block: clamp(28px, 5vw, 56px) 56px; }
+h1 {
+  font-stretch: 125%; font-weight: 800; font-size: clamp(30px, 4.2vw, 50px); line-height: 1.05;
+  letter-spacing: -0.01em; margin: 0; text-wrap: balance; max-width: 18ch;
+}
+.intro p { margin: 14px 0 0; color: var(--muted); max-width: 58ch; }
+.viewer {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(20px, 3vw, 40px);
+  margin-top: clamp(24px, 4vw, 40px); align-items: start;
+}
+.stage {
+  position: relative; height: 620px; background: var(--stage); border-radius: 8px; overflow: hidden;
+}
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.hint svg { display: block; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .hint svg { animation: none; } }
+/* hand icon removed (owner, 13 Dec 2026) */
+.hint { display: none !important; }
+.hint {
+  position: absolute; left: 50%; translate: -50% 0; bottom: 14px; color: var(--ink); margin: 0; font-size: 14px; color: var(--muted);
+  pointer-events: none;
+}
+.fallback {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  padding: 32px; background: var(--stage);
+}
+.fallback h2 { margin: 0; font-size: 20px; font-stretch: 112%; }
+.fallback p { margin: 0; color: var(--muted); max-width: 44ch; }
+.panel { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+/* section labels bold and distinct (owner, 13 Dec 2026) */
+legend { font-weight: 700; font-size: 19px; line-height: 1.2; color: #11163f; padding: 0; margin-bottom: 10px;
+  -webkit-text-stroke: 0.35px currentColor; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.tile {
+  display: flex; flex-direction: column; gap: 6px; padding: 5px; border: 1.5px solid var(--line); border-radius: 8px;
+  background: var(--surface); cursor: pointer; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center;
+}
+.tile:hover { border-color: var(--muted); }
+.tile:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-tint); box-shadow: inset 0 0 0 1px var(--cobalt); }
+.tile:has(input:focus-visible), .swatch:has(input:focus-visible), .set:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.tile img, .tile canvas { width: 100%; aspect-ratio: 1; height: auto; border-radius: 4px; display: block; background: var(--stage); object-fit: cover; }
+.about { margin: 12px 0 0; }
+.about strong { display: block; font-size: 16px; }
+.about span { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sets { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 14px; }
+.sets .strip { display: none; }
+.sets .set { padding: 0 12px !important; gap: 0 !important; white-space: nowrap; }
+.set {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 18px;
+  border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.set:hover { border-color: var(--muted); }
+.set:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-tint); box-shadow: inset 0 0 0 1px var(--cobalt); }
+.strip { display: flex; width: 40px; height: 22px; border-radius: 11px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35); }
+.strip i { flex: 1; }
+.swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.swatch {
+  position: relative; aspect-ratio: 1; border-radius: 50%; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.45);
+}
+.swatch:has(input:checked)::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--ink);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px;
+  border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.chip:hover { border-color: var(--muted); }
+.chip:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-tint); box-shadow: inset 0 0 0 1px var(--cobalt); }
+.chip:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.colour-name { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 6px;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
+}
+button:hover { background: var(--ink); color: var(--bg); }
+button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.status { margin: 0; min-height: 1.5em; font-size: 15px; font-weight: 600; }
+.status i { font-style: normal; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--marigold); margin-right: 8px; vertical-align: 1px; }
+.note { margin: 28px 0 0; font-size: 14px; color: var(--muted); max-width: 72ch; }
+@media (max-width: 860px) {
+  .viewer { grid-template-columns: minmax(0, 1fr); }
+  /* phones: less empty room above and below the shirt (owner, 13 Dec 2026) */
+  .stage { height: 290px; }
+  /* phones: shirt, fabric, colour and print fit one screen (owner, 13 Dec 2026):
+     fabrics in one sideways-scrolling row, no fabric note, tighter gaps */
+  main { padding-block: 0 12px; }
+  .viewer { gap: 12px; margin-top: 0; }
+  .panel { gap: 14px; }
+  legend { margin-bottom: 8px; }
+  #fabrics {
+    display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 6px;
+    margin-inline: -16px; padding: 0 16px 2px; scrollbar-width: none;
+  }
+  #fabrics::-webkit-scrollbar { display: none; }
+  /* picking a fabric in the sideways row must not slide the whole page (owner, 13 Dec 2026) */
+  html, body { overflow-x: clip; }
+  #fabrics .tile { position: relative; flex: 0 0 64px; scroll-snap-align: start; font-size: 11px; gap: 4px; padding: 4px; }
+  #fabricAbout { display: none; }
+  .sets { margin-bottom: 8px; }
+  .colour-name { display: none; }
+  .status { display: none; }
+}
+</style>
+
+
+<style>.intro,.note,.top{display:none!important}</style><main class="wrap">
+  <div class="intro">
+    <h1>See how our fabrics differ</h1>
+    <p>Turn the shirt, pick a fabric and watch it knit on, row by row.</p>
+  </div>
+
+  <div class="viewer">
+    <div class="stage" id="stage">
+      <canvas id="c" role="img" aria-label="3D T-shirt in single jersey, white"></canvas>
+      <p class="hint" id="hint" role="img" aria-label="Drag to turn the shirt"><svg viewBox="0 0 256 256" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M216,140v36c0,25.59-8.49,42.85-8.85,43.58A8,8,0,0,1,200,224a7.9,7.9,0,0,1-3.57-.85,8,8,0,0,1-3.58-10.73c.06-.12,7.16-14.81,7.16-36.42V140a12,12,0,0,0-24,0v4a8,8,0,0,1-16,0V124a12,12,0,0,0-24,0v12a8,8,0,0,1-16,0V68a12,12,0,0,0-24,0V176a8,8,0,0,1-14.79,4.23l-18.68-30-.14-.23A12,12,0,1,0,41.6,162L70.89,212A8,8,0,1,1,57.08,220l-29.32-50a28,28,0,0,1,48.41-28.17L80,148V68a28,28,0,0,1,56,0V98.7a28,28,0,0,1,38.65,16.69A28,28,0,0,1,216,140Zm37.66-89.66-32-32a8,8,0,0,0-11.31,11.32L228.68,48H176a8,8,0,0,0,0,16h52.69L210.34,82.34a8,8,0,0,0,11.31,11.32l32-32A8,8,0,0,0,253.66,50.34Z"/></svg></p>
+      <div class="fallback" id="fallback" hidden>
+        <h2>The 3D view can't run on this device</h2>
+        <p>You can still compare the fabrics with the descriptions alongside. Ask us for physical swatches to feel the difference.</p>
+      </div>
+    </div>
+
+    <form class="panel" id="panel">
+      <fieldset>
+        <legend>Fabric</legend>
+        <div class="tiles" id="fabrics"></div>
+        <p class="about" id="fabricAbout"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Colour</legend>
+        <div class="sets" id="sets"></div>
+        <div class="swatches" id="swatches"></div>
+        <p class="colour-name" id="colourName">White</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Design</legend>
+        <div class="tiles" id="designs"></div>
+      </fieldset>
+
+      <p class="status" id="status" aria-live="polite">Loading the 3D view</p>
+    </form>
+  </div>
+
+  <p class="note">Prototype. The fabric textures are stand-ins until we have photos of ANK's real swatches. Stitches are shown larger than life so the difference is visible at a glance.</p>
+</main>
+
+<script>
+  // Show the fallback if the 3D module hasn't started within a few seconds.
+  window.__fabricReady = false;
+  setTimeout(function () {
+    if (!window.__fabricReady) {
+      document.getElementById('fallback').hidden = false;
+      document.getElementById('hint').hidden = true;
+      document.getElementById('status').textContent = '3D view unavailable';
+    }
+  }, 8000);
+
+  /* Fabrics: ten tiles; the swatch pictures are drawn by the 3D module. */
+  var FABRIC_INFO = [
+    { id: 'jersey', label: 'Single jersey', about: 'Smooth face of fine V-shaped stitches. Light, soft and drapey.', use: 'Good for T-shirts, oversized tees and loungewear.' },
+    { id: 'pique', label: 'Piqué', about: 'Raised honeycomb texture that breathes well and holds its shape.', use: 'Good for polos and sports tops.' },
+    { id: 'rib', label: '1x1 rib', about: 'Raised and sunken columns that stretch and spring back.', use: 'Good for fitted tees, tanks and trims.' },
+    { id: 'interlock', label: 'Interlock', about: 'A double knit, smooth on both sides, firmer than jersey.', use: 'Good for premium tees and kidswear.' },
+    { id: 'waffle', label: 'Waffle', about: 'A grid of small pockets that feels airy and holds warmth.', use: 'Good for henleys, thermals and lounge tops.' },
+    { id: 'terry', label: 'French terry', about: 'Small soft loops of yarn with a smooth face on the other side.', use: 'Good for sweatshirts, hoodies and joggers.' },
+    { id: 'slub', label: 'Slub', about: 'Jersey knitted from uneven yarn, for a lived-in, textured look.', use: 'Good for casual and vintage-style tees.' },
+    { id: 'mesh', label: 'Mesh', about: 'An open knit full of small holes that lets air move freely.', use: 'Good for sportswear and team jerseys.' },
+    { id: 'oxford', label: 'Oxford', about: 'A woven basket weave with a soft, slightly nubbly face.', use: 'Good for button-down shirts.' },
+    { id: 'twill', label: 'Twill', about: 'A woven fabric with fine diagonal ribs. Strong and drapes well.', use: 'Good for shirts and overshirts.' }
+  ];
+  var fabricBox = document.getElementById('fabrics');
+  FABRIC_INFO.forEach(function (f, i) {
+    var l = document.createElement('label');
+    l.className = 'tile';
+    l.innerHTML = '<img id="sw-' + f.id + '" alt="" width="64" height="64">' +
+      '<input class="sr" type="radio" name="fabric" value="' + f.id + '"' + (i === 0 ? ' checked' : '') + '>' +
+      '<span>' + f.label + '</span>';
+    fabricBox.appendChild(l);
+  });
+  function showAbout(id) {
+    var f = FABRIC_INFO.find(function (x) { return x.id === id; });
+    var p = document.getElementById('fabricAbout');
+    p.innerHTML = '';
+    [['strong', f.label], ['span', f.about], ['span', f.use]].forEach(function (pair) {
+      var el = document.createElement(pair[0]); el.textContent = pair[1]; p.appendChild(el);
+    });
+  }
+  showAbout('jersey');
+  window.__FABRIC_INFO = FABRIC_INFO;
+
+  /* Colours: curated sets of five. */
+  // five colours per set (owner, 13 Dec 2026); 'Earth' and 'Deep' sets removed
+  var SETS = [
+    { id: 'essentials', name: 'Essentials', colours: [
+      ['white', 'White', '#F1F1EC'], ['heather', 'Heather grey', '#9EA1A7'], ['black', 'Black', '#16171A'], ['navy', 'Navy', '#1F2A44'], ['red', 'Red', '#B3262E'] ] },
+    { id: 'pastel', name: 'Pastel', colours: [
+      ['blush', 'Blush', '#F2C8C4'], ['butter', 'Butter', '#F3E3A1'], ['mint', 'Mint', '#BFE3CF'], ['sky', 'Sky', '#BCD8EE'], ['lilac', 'Lilac', '#CFC0E6'] ] },
+    { id: 'bold', name: 'Bold', colours: [
+      ['marigold', 'Marigold', '#F2B33D'], ['scarlet', 'Scarlet', '#D6342F'], ['fuchsia', 'Fuchsia', '#C8327A'], ['cobalt', 'Cobalt', '#2340D9'], ['kelly', 'Kelly green', '#2E9E4A'] ] }
+  ];
+  var COLOURS = [];
+  SETS.forEach(function (s) { s.colours.forEach(function (c) { COLOURS.push({ id: c[0], name: c[1], hex: c[2], set: s.id }); }); });
+  window.__COLOURS = COLOURS;
+  window.__colourId = 'white';
+
+  var setBox = document.getElementById('sets');
+  SETS.forEach(function (s, i) {
+    var l = document.createElement('label');
+    l.className = 'set';
+    l.innerHTML = '<input class="sr" type="radio" name="set" value="' + s.id + '"' + (i === 0 ? ' checked' : '') + '>' +
+      '<span class="strip" aria-hidden="true">' + s.colours.slice(0, 5).map(function (c) { return '<i style="background:' + c[2] + '"></i>'; }).join('') + '</span>' +
+      s.name;
+    setBox.appendChild(l);
+  });
+
+  var swatchBox = document.getElementById('swatches');
+  function showSet(id) {
+    swatchBox.innerHTML = '';
+    COLOURS.filter(function (c) { return c.set === id; }).forEach(function (c) {
+      var l = document.createElement('label');
+      l.className = 'swatch';
+      l.style.background = c.hex;
+      l.title = c.name;
+      l.innerHTML = '<input class="sr" type="radio" name="colour" value="' + c.id + '"' +
+        (c.id === window.__colourId ? ' checked' : '') + '><span class="sr">' + c.name + '</span>';
+      swatchBox.appendChild(l);
+    });
+  }
+  showSet('essentials');
+
+  /* Designs: picture tiles only; names stay for screen readers. */
+  var DESIGN_INFO = [['none', 'No print'], ['chest', 'Chest logo'], ['front', 'Front graphic'], ['back', 'Back print'], ['allover', 'All-over print']];
+  var designBox = document.getElementById('designs');
+  DESIGN_INFO.forEach(function (d, i) {
+    var l = document.createElement('label');
+    l.className = 'tile';
+    l.innerHTML = '<canvas id="dt-' + d[0] + '" width="160" height="160" aria-hidden="true"></canvas>' +
+      '<input class="sr" type="radio" name="design" value="' + d[0] + '"' + (i === 0 ? ' checked' : '') + '>' +
+      '<span class="sr">' + d[1] + '</span>';
+    designBox.appendChild(l);
+  });
+
+  document.getElementById('panel').addEventListener('change', function (e) {
+    if (e.target.name === 'set') showSet(e.target.value);
+    if (e.target.name === 'fabric') showAbout(e.target.value);
+    if (e.target.name === 'colour') window.__colourId = e.target.value;
+  });
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('c');
+const statusEl = document.getElementById('status');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (e) {
+  document.getElementById('fallback').hidden = false;
+  document.getElementById('hint').hidden = true;
+  statusEl.textContent = '3D view unavailable';
+  throw e;
+}
+window.__fabricReady = true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+const HOME_POS = new THREE.Vector3(0.95, 0.18, 3.05).multiplyScalar(0.9);
+const HOME_TARGET = new THREE.Vector3(0, -0.09, 0);
+camera.position.copy(HOME_POS);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(HOME_TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.enableZoom = false; // keeps page scrolling intact
+controls.rotateSpeed = 0.8;
+
+// The shirt spins a full 360 degrees side to side, but the up-and-down tilt is locked
+// at whatever height the current view uses.
+function lockTilt(phi) {
+  controls.minAzimuthAngle = -Infinity;
+  controls.maxAzimuthAngle = Infinity;
+  controls.minPolarAngle = controls.maxPolarAngle = phi;
+}
+lockTilt(new THREE.Spherical().setFromVector3(HOME_POS.clone().sub(HOME_TARGET)).phi);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a90a0, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2, 3, 2.5); scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe6ff, 0.7); fill.position.set(-2.5, 1, 1.2); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.3); rim.position.set(0, 2, -3); scene.add(rim);
+
+/* ---------- Fabric textures (procedural stand-ins for swatch photos) ---------- */
+const S = 512, CELL = 64;
+
+function boxBlur(h, r) {
+  const tmp = new Float32Array(S * S);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let s = 0; for (let k = -r; k <= r; k++) s += h[y * S + ((x + k + S) % S)];
+      tmp[y * S + x] = s / (2 * r + 1);
+    }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let s = 0; for (let k = -r; k <= r; k++) s += tmp[((y + k + S) % S) * S + x];
+      h[y * S + x] = s / (2 * r + 1);
+    }
+  }
+}
+
+function heightFrom(draw, blur, invert) {
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#fff'; g.strokeStyle = '#fff';
+  draw(g);
+  const d = g.getImageData(0, 0, S, S).data;
+  const h = new Float32Array(S * S);
+  for (let i = 0; i < S * S; i++) h[i] = d[i * 4] / 255;
+  boxBlur(h, blur);
+  if (invert) for (let i = 0; i < S * S; i++) h[i] = 1 - h[i];
+  // Twisted-yarn ply lines, stronger on raised yarn.
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const stripe = ((x + y * 0.75) % 7) < 1.6 ? 1 : 0;
+    const i = y * S + x;
+    h[i] = Math.max(0, h[i] - stripe * 0.1 * h[i]);
+  }
+  return h;
+}
+
+function texturesFrom(h, strength) {
+  const albedo = document.createElement('canvas'); albedo.width = albedo.height = S;
+  const normal = document.createElement('canvas'); normal.width = normal.height = S;
+  const ai = albedo.getContext('2d').createImageData(S, S);
+  const ni = normal.getContext('2d').createImageData(S, S);
+  const at = (x, y) => h[((y + S) % S) * S + ((x + S) % S)];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = (y * S + x) * 4;
+    const v = Math.round(255 * (0.56 + 0.44 * at(x, y)));
+    ai.data[i] = ai.data[i + 1] = ai.data[i + 2] = v; ai.data[i + 3] = 255;
+    let nx = (at(x - 1, y) - at(x + 1, y)) * strength;
+    let ny = (at(x, y + 1) - at(x, y - 1)) * strength;
+    let nz = 1; const l = Math.hypot(nx, ny, nz);
+    ni.data[i] = Math.round((nx / l * 0.5 + 0.5) * 255);
+    ni.data[i + 1] = Math.round((ny / l * 0.5 + 0.5) * 255);
+    ni.data[i + 2] = Math.round((nz / l * 0.5 + 0.5) * 255);
+    ni.data[i + 3] = 255;
+  }
+  albedo.getContext('2d').putImageData(ai, 0, 0);
+  normal.getContext('2d').putImageData(ni, 0, 0);
+  return { albedo, normal };
+}
+
+// One V-shaped knit stitch per cell; `only` can skip columns (used for rib).
+function drawVs(g, cell, lw, only) {
+  const n = S / cell, k = cell / 64;
+  g.lineCap = 'round'; g.lineWidth = lw;
+  for (let r = -1; r <= n; r++) for (let c = -1; c <= n; c++) {
+    if (only && !only(c)) continue;
+    const x = c * cell, y = r * cell;
+    g.beginPath(); g.moveTo(x + 12 * k, y + 2 * k); g.quadraticCurveTo(x + 14 * k, y + 40 * k, x + 32 * k, y + 62 * k); g.stroke();
+    g.beginPath(); g.moveTo(x + 52 * k, y + 2 * k); g.quadraticCurveTo(x + 50 * k, y + 40 * k, x + 32 * k, y + 62 * k); g.stroke();
+  }
+}
+function drawJersey(g) { drawVs(g, CELL, 19); }
+function drawRib(g) { drawVs(g, CELL, 21, c => ((c % 2) + 2) % 2 === 0); }
+function drawInterlock(g) { drawVs(g, 32, 10); }
+function drawWaffle(g) {
+  for (let i = 0; i <= 8; i++) { g.fillRect(i * CELL - 9, 0, 18, S); g.fillRect(0, i * CELL - 9, S, 18); }
+}
+function drawTerry(g) {
+  g.lineWidth = 7;
+  for (let r = -1; r <= 16; r++) {
+    const off = (((r % 2) + 2) % 2) * 16;
+    for (let c = -1; c <= 16; c++) { g.beginPath(); g.arc(c * 32 + 16 + off, r * 32 + 16, 10, 0, Math.PI * 2); g.stroke(); }
+  }
+}
+function drawSlub(g) {
+  drawVs(g, CELL, 17);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 18; i++) {
+    const y = rnd() * S, h = 4 + rnd() * 9, x = rnd() * S, w = 90 + rnd() * 260;
+    g.globalAlpha = 0.55;
+    g.fillRect(x, y, w, h); g.fillRect(x - S, y, w, h); // wraps across the tile edge
+    g.globalAlpha = 1;
+  }
+}
+function drawMesh(g) {
+  g.fillRect(0, 0, S, S);
+  g.fillStyle = '#000';
+  for (let r = -1; r <= 16; r++) {
+    const off = (((r % 2) + 2) % 2) * 16;
+    for (let c = -1; c <= 16; c++) { g.beginPath(); g.arc(c * 32 + 16 + off, r * 32 + 16, 10, 0, Math.PI * 2); g.fill(); }
+  }
+}
+function drawOxford(g) {
+  for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+    const x = c * 32, y = r * 32;
+    if ((r + c) % 2) { g.fillRect(x + 2, y + 3, 28, 11); g.fillRect(x + 2, y + 18, 28, 11); }
+    else { g.fillRect(x + 3, y + 2, 11, 28); g.fillRect(x + 18, y + 2, 11, 28); }
+  }
+}
+function drawTwill(g) {
+  g.lineWidth = 13;
+  for (let k = -17; k <= 17; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32 + S, S); g.stroke(); }
+}
+function drawPique(g) {
+  for (let r = -1; r <= 8; r++) {
+    const off = (((r % 2) + 2) % 2) * CELL / 2;
+    for (let c = -1; c <= 8; c++) {
+      const cx = c * CELL + CELL / 2 + off, cy = r * CELL + CELL / 2;
+      g.beginPath();
+      g.moveTo(cx, cy - 23); g.lineTo(cx + 25, cy); g.lineTo(cx, cy + 23); g.lineTo(cx - 25, cy); g.closePath();
+      g.fill();
+    }
+  }
+}
+
+// [draw, blur, invert, normal strength, roughness, normal scale]
+const RECIPES = {
+  jersey:    [drawJersey, 4, false, 7, 0.82, 1.1],
+  pique:     [drawPique, 6, true, 9, 0.92, 1.5],
+  rib:       [drawRib, 5, false, 8, 0.85, 1.4],
+  interlock: [drawInterlock, 3, false, 6, 0.8, 0.9],
+  waffle:    [drawWaffle, 6, false, 9, 0.9, 1.5],
+  terry:     [drawTerry, 3, false, 7, 0.95, 1.3],
+  slub:      [drawSlub, 4, false, 7, 0.85, 1.2],
+  mesh:      [drawMesh, 4, false, 9, 0.88, 1.4],
+  oxford:    [drawOxford, 3, false, 6, 0.75, 1.0],
+  twill:     [drawTwill, 3, false, 6, 0.7, 0.9]
+};
+const FABRICS = {};
+for (const info of window.__FABRIC_INFO) {
+  const [draw, blur, invert, strength, rough, ns] = RECIPES[info.id];
+  FABRICS[info.id] = { name: info.label.toLowerCase(), label: info.label, ...texturesFrom(heightFrom(draw, blur, invert), strength), rough, ns };
+}
+
+for (const id of Object.keys(FABRICS)) {
+  const f = FABRICS[id];
+  document.getElementById('sw-' + id).src = f.albedo.toDataURL('image/png');
+  const mk = (cv, srgb) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.flipY = false;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  f.mapTex = mk(f.albedo, true);
+  f.normalTex = mk(f.normal, false);
+}
+
+/* ---------- Garment model ---------- */
+const TILE = 0.1;            // world units per texture tile (8 stitches)
+const UNITS_PER_UV = 2.1276; // measured from the model's UV layout after scaling
+const REPEAT = UNITS_PER_UV / TILE;
+for (const f of Object.values(FABRICS)) {
+  f.mapTex.repeat.set(REPEAT, REPEAT);
+  f.normalTex.repeat.set(REPEAT, REPEAT);
+}
+
+/* ---------- Knit-on material ---------- */
+const ROW_H = 0.0375;
+const shared = {
+  uProg: { value: 1 },
+  uYMin: { value: -0.7 },
+  uYMax: { value: 0.6 },
+  uXMin: { value: -0.65 },
+  uXMax: { value: 0.65 },
+  uRowH: { value: ROW_H },
+  uCols: { value: 100 },
+  uYarn: { value: new THREE.Color(0xF2B33D) },
+  uPrintTex: { value: null },
+  uPrintMode: { value: 0 },
+  uPrintCenter: { value: new THREE.Vector2() },
+  uPrintSize: { value: new THREE.Vector2(1, 1) },
+  uPrintRepeat: { value: 1 }
+};
+
+function knitMaterial(fabric) {
+  const m = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, map: fabric.mapTex, normalMap: fabric.normalTex,
+    normalScale: new THREE.Vector2(fabric.ns, -fabric.ns), // glTF UVs run top-down
+    roughness: fabric.rough, sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0.55, 0.55, 0.55),
+    side: THREE.DoubleSide
+  });
+  m.userData.uMode = { value: 1 };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, shared, { uMode: m.userData.uMode });
+    sh.vertexShader = sh.vertexShader
+      .replace('void main() {', 'varying vec3 vKnitPos;\nvarying vec3 vKnitN;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKnitPos = transformed;\nvKnitN = objectNormal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', `varying vec3 vKnitPos;
+uniform float uProg, uYMin, uYMax, uXMin, uXMax, uRowH, uCols, uMode;
+uniform vec3 uYarn;
+varying vec3 vKnitN;
+uniform sampler2D uPrintTex;
+uniform float uPrintMode, uPrintRepeat;
+uniform vec2 uPrintCenter, uPrintSize;
+void main() {`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+float kRows = (uYMax - uYMin) / uRowH;
+float kRow = floor((vKnitPos.y - uYMin) / uRowH);
+float kReveal = uProg * (kRows + 1.0);
+float kCur = floor(kReveal);
+float kF = fract(kReveal);
+float kX = clamp((vKnitPos.x - uXMin) / (uXMax - uXMin), 0.0, 0.9999);
+kX = floor(kX * uCols) / uCols;
+if (mod(kRow, 2.0) > 0.5) kX = 1.0 - kX - 1.0 / uCols;
+float kOnRow = 1.0 - step(0.5, abs(kRow - kCur));
+float kShown = kRow < kCur - 0.5 ? 1.0 : (kRow > kCur + 0.5 ? 0.0 : step(kX, kF - 0.0001));
+float kEdge = kOnRow * kShown * (1.0 - smoothstep(0.0, 3.0 / uCols, kF - kX)) * step(0.0, uMode) * (1.0 - step(0.9999, uProg));
+if (uMode > 0.0 && kShown < 0.5) discard;
+if (uMode < 0.0 && kShown > 0.5) discard;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+vec4 kPrint = vec4(0.0);
+if (uPrintMode > 0.5 && uPrintMode < 2.5) {
+  vec2 pu = (vKnitPos.xy - uPrintCenter) / uPrintSize + 0.5;
+  float back = step(1.5, uPrintMode);
+  pu.x = mix(pu.x, 1.0 - pu.x, back);
+  float nz = mix(vKnitN.z, -vKnitN.z, back);
+  float side = mix(step(0.0, vKnitPos.z), step(vKnitPos.z, 0.0), back);
+  float inside = step(0.0, pu.x) * step(pu.x, 1.0) * step(0.0, pu.y) * step(pu.y, 1.0);
+  kPrint = texture2D(uPrintTex, clamp(pu, 0.0, 1.0)) * inside * side * smoothstep(0.2, 0.45, nz);
+} else if (uPrintMode > 2.5) {
+  kPrint = texture2D(uPrintTex, vMapUv * uPrintRepeat);
+}
+diffuseColor.rgb = mix(diffuseColor.rgb, kPrint.rgb * sampledDiffuseColor.rgb, kPrint.a * 0.96);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+totalEmissiveRadiance += uYarn * kEdge * 1.6;`);
+  };
+  return m;
+}
+
+const geoms = [];
+function makeLayer() {
+  const mats = Object.fromEntries(Object.entries(FABRICS).map(([id, f]) => [id, knitMaterial(f)]));
+  const group = new THREE.Group();
+  const meshes = geoms.map(g => { const mesh = new THREE.Mesh(g, mats.jersey); group.add(mesh); return mesh; });
+  scene.add(group);
+  return {
+    group, mats, meshes,
+    setFabric(id) { meshes.forEach(mesh => { mesh.material = mats[id]; }); },
+    setMode(v) { Object.values(mats).forEach(m => { m.userData.uMode.value = v; }); },
+    setColour(hex) { Object.values(mats).forEach(m => m.color.set(hex)); }
+  };
+}
+
+let layers = [];
+let front = 0;
+let fabricId = 'jersey';
+let colour = window.__COLOURS[0];
+
+function showFallback(err) {
+  const fb = document.getElementById('fallback');
+  if (err) {
+    const p = document.createElement('p');
+    p.style.fontSize = '13px';
+    p.textContent = 'Details: ' + (err.message || String(err));
+    fb.appendChild(p);
+    console.error(err);
+  }
+  fb.hidden = false;
+  document.getElementById('hint').hidden = true;
+  statusEl.textContent = '3D view unavailable';
+}
+
+// The page's security rules block the loader from reading embedded data: URIs,
+// so fetch the JSON, decode the buffer here and hand the loader a GLB in memory.
+async function loadModel() {
+  const res = await fetch('tshirt.gltf.json');
+  if (!res.ok) throw new Error('Model file returned ' + res.status);
+  const doc = await res.json();
+  const raw = atob(doc.buffers[0].uri.split(',')[1]);
+  const bin = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+  delete doc.buffers[0].uri;
+  const json = new TextEncoder().encode(JSON.stringify(doc));
+  const jsonLen = Math.ceil(json.length / 4) * 4, binLen = Math.ceil(bin.length / 4) * 4;
+  const total = 12 + 8 + jsonLen + 8 + binLen;
+  const buf = new ArrayBuffer(total), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4E4F534A, true);
+  u8.set(json, 20); u8.fill(0x20, 20 + json.length, 20 + jsonLen);
+  const o = 20 + jsonLen;
+  dv.setUint32(o, binLen, true); dv.setUint32(o + 4, 0x004E4942, true); u8.set(bin, o + 8);
+  return new Promise((resolve, reject) => new GLTFLoader().parse(buf, '', resolve, reject));
+}
+
+loadModel().then((gltf) => {
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => {
+    if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); geoms.push(g); }
+  });
+  const box = new THREE.Box3();
+  geoms.forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
+  shared.uYMin.value = box.min.y - 0.001;
+  shared.uYMax.value = box.max.y + 0.001;
+  shared.uXMin.value = box.min.x;
+  shared.uXMax.value = box.max.x;
+  shared.uCols.value = Math.round((box.max.x - box.min.x) / 0.0125);
+
+  layers = [makeLayer(), makeLayer()];
+  layers.forEach(l => l.setColour(colour.hex));
+  layers[1].group.visible = false;
+  knitTo(fabricId, true);
+}).catch(showFallback);
+
+/* ---------- Knit animation ---------- */
+let anim = null;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+function finishAnim() {
+  if (!anim) return;
+  shared.uProg.value = 1;
+  if (anim.back !== null) layers[anim.back].group.visible = false;
+  layers[front].setMode(1);
+  statusEl.textContent = FABRICS[fabricId].label;
+  anim = null;
+}
+
+function knitTo(id, first) {
+  if (!layers.length) { fabricId = id; return; }
+  finishAnim();
+  const f = FABRICS[id];
+  if (first) {
+    layers[front].setFabric(id);
+    if (reduceMotion) { statusEl.textContent = f.label; return; }
+    anim = { start: performance.now(), dur: 2600, back: null };
+  } else {
+    const back = front;
+    front = 1 - front;
+    layers[front].setFabric(id);
+    layers[front].setMode(1);
+    layers[front].group.visible = true;
+    if (reduceMotion) { layers[back].group.visible = false; statusEl.textContent = f.label; fabricId = id; updateLabel(); return; }
+    layers[back].setMode(-1);
+    anim = { start: performance.now(), dur: 2400, back };
+  }
+  fabricId = id;
+  shared.uProg.value = 0;
+  statusEl.innerHTML = '<i aria-hidden="true"></i>Knitting ' + f.name;
+  updateLabel();
+}
+
+function updateLabel() {
+  canvas.setAttribute('aria-label', '3D T-shirt in ' + FABRICS[fabricId].name + ', ' + colour.name.toLowerCase() +
+    (designId !== 'none' ? ', with ' + DESIGNS[designId].label.toLowerCase() : ''));
+}
+
+/* ---------- Camera moves ---------- */
+let camAnim = null;
+function moveCamera(toPos, toTarget, dur) {
+  if (reduceMotion) { camera.position.copy(toPos); controls.target.copy(toTarget);
+    lockTilt(new THREE.Spherical().setFromVector3(toPos.clone().sub(toTarget)).phi); controls.update(); return; }
+  // Move along an arc around the shirt rather than straight through it.
+  const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  const to = new THREE.Spherical().setFromVector3(toPos.clone().sub(toTarget));
+  let dTheta = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
+  camAnim = { from, dTheta, to, fromT: controls.target.clone(), toT: toTarget.clone(), start: performance.now(), dur };
+  controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI;
+  controls.enabled = false;
+}
+
+/* ---------- Controls ---------- */
+document.getElementById('panel').addEventListener('change', (e) => {
+  if (e.target.name === 'fabric' && e.target.value !== fabricId) knitTo(e.target.value, false);
+  if (e.target.name === 'colour') {
+    colour = window.__COLOURS.find(c => c.id === e.target.value);
+    layers.forEach(l => l.setColour(colour.hex));
+    document.getElementById('colourName').textContent = colour.name;
+    drawPrint();
+    drawThumbs();
+    updateLabel();
+  }
+});
+document.getElementById('panel').addEventListener('change', (e) => {
+  if (e.target.name !== 'design') return;
+  designId = e.target.value;
+  drawPrint();
+  updateLabel();
+  const showBack = designId === 'back';
+  const fromBehind = camera.position.z - controls.target.z < 0;
+  if (showBack === fromBehind) return;
+  moveCamera(showBack ? new THREE.Vector3(-0.95, 0.18, -3.05) : HOME_POS, HOME_TARGET, 1000);
+});
+document.getElementById('panel').addEventListener('submit', e => e.preventDefault());
+
+/* ---------- Print artwork ---------- */
+const ART = 1024;
+const MARIGOLD = '#d4f28b';
+const ART_FONT = "'PP Neue Montreal', 'Helvetica Neue', Arial, sans-serif";
+const printCanvas = document.createElement('canvas');
+printCanvas.width = printCanvas.height = ART;
+const printTex = new THREE.CanvasTexture(printCanvas);
+printTex.colorSpace = THREE.SRGBColorSpace;
+printTex.wrapS = printTex.wrapT = THREE.RepeatWrapping;
+printTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+function inkFor(hex) {
+  const c = new THREE.Color(hex); // linear values
+  return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) > 0.25 ? '#323446' : '#f0f2f1';
+}
+
+const LOGO = new Image();
+LOGO.src = 'ank-logo.svg';
+function drawLogo(g, ink, x, y, w) {
+  if (!LOGO.complete || !LOGO.naturalWidth) return;
+  const hgt = w * LOGO.naturalHeight / LOGO.naturalWidth;
+  const c = document.createElement('canvas'); c.width = w; c.height = hgt;
+  const k = c.getContext('2d'); k.drawImage(LOGO, 0, 0, w, hgt);
+  k.globalCompositeOperation = 'source-in'; k.fillStyle = ink; k.fillRect(0, 0, w, hgt);
+  g.drawImage(c, x - w / 2, y - hgt / 2);
+}
+LOGO.onload = () => { drawPrint(); if (typeof drawThumbs === 'function') drawThumbs(); };
+const DESIGNS = {
+  none: { label: 'No print', mode: 0 },
+  chest: {
+    label: 'Chest crest', mode: 1, center: [0.16, 0.30], size: [0.13, 0.13],
+    draw(g, ink) {
+      const S = "Didot, 'Bodoni 72', 'Playfair Display', Georgia, serif";
+      g.strokeStyle = ink; g.fillStyle = ink; g.lineCap = 'round';
+      // laurel wreath
+      for (const side of [-1, 1]) {
+        g.lineWidth = 14; g.beginPath(); g.arc(512, 470, 300, Math.PI / 2 + side * 0.25, Math.PI / 2 + side * 2.6, side < 0); g.stroke();
+        for (let i = 0; i < 8; i++) {
+          const a = Math.PI / 2 + side * (0.45 + i * 0.27);
+          const x = 512 + Math.cos(a) * 300, y = 470 + Math.sin(a) * 300;
+          g.save(); g.translate(x, y); g.rotate(a + side * 0.9);
+          g.beginPath(); g.ellipse(0, -34, 20, 50, 0, 0, Math.PI * 2); g.fill(); g.restore();
+        }
+      }
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `italic 400 300px ${S}`; g.fillText('M', 512, 470);
+      g.font = `400 70px ${S}`; g.fillText('MCMLXXXVII', 512, 900);
+    }
+  },
+  front: {
+    label: 'Front graphic', mode: 1, center: [0, 0.08], size: [0.5, 0.5],
+    draw(g, ink) {
+      const S = "Didot, 'Bodoni 72', 'Playfair Display', Georgia, serif";
+      g.fillStyle = ink; g.strokeStyle = '#b8975a'; g.textAlign = 'center';
+      g.lineWidth = 10; g.lineCap = 'round';
+      // sun and three waves
+      g.beginPath(); g.arc(512, 300, 120, Math.PI, 0); g.stroke();
+      for (let k = 0; k < 3; k++) {
+        g.beginPath();
+        for (let x = 272; x <= 752; x += 4) { const y = 340 + k * 34 + Math.sin((x - 272) / 40) * 10; x === 272 ? g.moveTo(x, y) : g.lineTo(x, y); }
+        g.stroke();
+      }
+      g.font = `italic 400 210px ${S}`; g.fillText('Riviera', 512, 640);
+      g.font = `400 54px ${S}`; g.fillText('P O R T O F I N O', 512, 760);
+    }
+  },
+  back: {
+    label: 'Back print', mode: 2, center: [0, 0.14], size: [0.52, 0.52],
+    draw(g, ink) {
+      const S = "Didot, 'Bodoni 72', 'Playfair Display', Georgia, serif";
+      g.fillStyle = ink; g.textAlign = 'center';
+      g.font = `400 210px ${S}`; g.fillText('AMALFI', 512, 430);
+      g.fillStyle = '#b8975a'; g.fillRect(312, 500, 400, 6);
+      g.fillStyle = ink; g.font = `italic 400 96px ${S}`; g.fillText('dolce vita', 512, 640);
+      g.font = `400 56px ${S}`; g.fillText('C O S T I E R A', 512, 780);
+    }
+  },
+  allover: {
+    label: 'All-over print', mode: 3, tile: 0.24,
+    draw(g, ink) {
+      const branch = (x, y, r) => {
+        g.save(); g.translate(x, y); g.rotate(r);
+        g.strokeStyle = ink; g.lineWidth = 8; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-90, 0); g.quadraticCurveTo(0, -20, 90, 0); g.stroke();
+        g.fillStyle = ink;
+        [[-40, -1], [10, 1], [55, -1]].forEach(([lx, s]) => { g.beginPath(); g.ellipse(lx, s * 26, 14, 34, s * 0.7, 0, Math.PI * 2); g.fill(); });
+        g.fillStyle = '#b8975a'; g.beginPath(); g.ellipse(100, 10, 40, 30, 0.3, 0, Math.PI * 2); g.fill();
+        g.restore();
+      };
+      branch(256, 256, -0.4); branch(768, 768, -0.4); branch(768, 256, 0.5); branch(256, 768, 0.5);
+    }
+  }
+};
+let designId = 'none';
+
+function drawPrint() {
+  const d = DESIGNS[designId];
+  const g = printCanvas.getContext('2d');
+  g.clearRect(0, 0, ART, ART);
+  if (d.draw) d.draw(g, inkFor(colour.hex));
+  printTex.needsUpdate = true;
+  shared.uPrintMode.value = d.mode;
+  if (d.center) { shared.uPrintCenter.value.set(d.center[0], d.center[1]); shared.uPrintSize.value.set(d.size[0], d.size[1]); }
+  if (d.tile) shared.uPrintRepeat.value = (UNITS_PER_UV / d.tile) / REPEAT;
+}
+/* Design tiles: the artwork alone on the chosen colour. */
+const thumbArt = document.createElement('canvas');
+thumbArt.width = thumbArt.height = ART;
+function teePath(g, back) {
+  g.beginPath();
+  g.moveTo(56, 18);
+  g.quadraticCurveTo(80, back ? 30 : 46, 104, 18);
+  [[134, 30], [156, 60], [134, 74], [126, 66], [126, 146], [34, 146], [34, 66], [26, 74], [4, 60], [26, 30]]
+    .forEach(([x, y]) => g.lineTo(x, y));
+  g.closePath();
+}
+// Where each design sits on the 160px tile: [x, y, size].
+const THUMB_SPOT = { chest: [88, 40, 22], front: [46, 42, 68], back: [44, 34, 72] };
+function drawThumbs() {
+  const ink = inkFor(colour.hex);
+  for (const id of Object.keys(DESIGNS)) {
+    const cv = document.getElementById('dt-' + id);
+    if (!cv) continue;
+    const d = DESIGNS[id], g = cv.getContext('2d');
+    g.clearRect(0, 0, 160, 160);
+    g.save();
+    // just the design on the shirt colour, no tee drawing (owner, 13 Dec 2026)
+    g.fillStyle = colour.hex; g.fillRect(0, 0, 160, 160);
+    if (!d.draw) {
+      // no print: a thin slash across the plain colour
+      g.strokeStyle = 'rgba(21, 25, 43, 0.35)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(40, 120); g.lineTo(120, 40); g.stroke();
+    } else {
+      const a = thumbArt.getContext('2d');
+      a.clearRect(0, 0, ART, ART);
+      d.draw(a, ink);
+      if (id === 'allover') {
+        for (let y = 0; y < 160; y += 40) for (let x = 0; x < 160; x += 40) g.drawImage(thumbArt, x, y, 40, 40);
+      } else {
+        g.drawImage(thumbArt, 16, 16, 128, 128);
+      }
+    }
+    g.restore();
+  }
+}
+
+document.fonts && document.fonts.load(`800 100px ${ART_FONT}`).then(() => { drawPrint(); drawThumbs(); }, () => {});
+
+shared.uPrintTex.value = printTex;
+drawPrint();
+drawThumbs();
+
+/* ---------- Render loop ---------- */
+function resize() {
+  // wide screens: the 3D area ends level with the bottom of the Design tiles, hand strip below
+  const designs = document.getElementById('designs');
+  if (designs && innerWidth > 860) stage.style.height = Math.round(designs.getBoundingClientRect().bottom - stage.getBoundingClientRect().top) + 'px';
+  else stage.style.height = '';
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w / h < 0.9 ? 38 : innerWidth <= 860 ? 27 : 30;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+let visible = true;
+// inside the site frame this check misfired and froze the knit until hover; render whenever the tab is open
+document.addEventListener("visibilitychange", () => { visible = !document.hidden; });
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  if (anim) {
+    const t = Math.min(1, (now - anim.start) / anim.dur);
+    shared.uProg.value = ease(t);
+    if (t >= 1) finishAnim();
+  }
+  if (camAnim) {
+    const t = Math.min(1, (now - camAnim.start) / camAnim.dur), k = ease(t);
+    controls.target.lerpVectors(camAnim.fromT, camAnim.toT, k);
+    const sph = new THREE.Spherical(
+      lerp(camAnim.from.radius, camAnim.to.radius, k),
+      lerp(camAnim.from.phi, camAnim.to.phi, k),
+      camAnim.from.theta + camAnim.dTheta * k
+    );
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph));
+    if (t >= 1) { lockTilt(camAnim.to.phi); camAnim = null; controls.enabled = true; }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+requestAnimationFrame(frame);
+</script>
+
+</body></html>

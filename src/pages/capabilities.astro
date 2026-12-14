@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import CapHero from '../components/CapHero.astro';
+import JourneySection from '../components/JourneySection.astro';
+import FabricSection from '../components/FabricSection.astro';
+import RailSection from '../components/rail/RailSection.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<Base title="Our capabilities | ANK - Knitwear Manufacturer in India" description="T-shirts made start to finish, under one roof.">
+  <SiteHeader label="our capabilities" labelX={842.04} />
+  <main>
+    <CapHero />
+    <JourneySection />
+    <FabricSection />
+    <RailSection />
+  </main>
+  <SiteFooter />
+</Base>

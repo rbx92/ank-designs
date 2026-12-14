@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 260" width="280" height="260">
+  <title>ANK Designs</title>
+  <g fill="none" stroke="#000" stroke-width="12" stroke-linejoin="bevel" stroke-linecap="butt">
+    <!-- A -->
+    <path d="M40 160 L70 40 L100 160" />
+    <path d="M52 120 L88 120" />
+    <!-- N -->
+    <path d="M120 160 L120 40 L180 160 L180 40" />
+    <!-- K -->
+    <path d="M200 40 L200 160" />
+    <path d="M240 40 L206 100" />
+    <path d="M212 92 L240 160" />
+  </g>
+  <text x="140" y="232" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="6" fill="#000">ANK DESIGNS</text>
+</svg>

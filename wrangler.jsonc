@@ -1,0 +1,10 @@
+{
+	// Upload settings for the free Cloudflare preview link (ank-designs.ank-designs.workers.dev).
+	// The site stays plain static files in dist/, so GoDaddy can host the same folder later.
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "ank-designs",
+	"compatibility_date": "2026-11-10",
+	"assets": {
+		"directory": "./dist"
+	}
+}

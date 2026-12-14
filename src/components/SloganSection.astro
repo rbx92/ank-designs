@@ -1,0 +1,34 @@
+---
+// HomePage.ai, Artboard 3: lime field with the slogan in white.
+---
+
+<section class="stage slogan" aria-label="We manufacture what the fashion imagines">
+  <div class="fill field" aria-hidden="true"></div>
+  <p class="words" aria-hidden="true">
+    <span class="line" style="--x:170.73;--base:100.78;--size:94">We manufacture what</span>
+    <span class="line" style="--x:170.73;--base:213.58;--size:94">the fashion imagines.</span>
+  </p>
+</section>
+
+<style>
+  .slogan {
+    background: #fff;
+  }
+  /* lime everywhere except the white corner cut at the bottom right */
+  .field {
+    background: var(--lime);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(638.93 * var(--u)),
+      calc(100% - 336.07 * var(--u)) 100%,
+      0 100%
+    );
+  }
+  .words {
+    margin: 0;
+    color: #fff;
+    font-weight: 500;
+    word-spacing: -0.019em;
+  }
+</style>

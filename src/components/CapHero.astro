@@ -1,0 +1,92 @@
+---
+// HomePage.ai, capabilities Artboard 1: first screen. The navigation bar lives in SiteHeader.
+import { Image } from 'astro:assets';
+import photo from '../assets/cap-hero-photo.jpg';
+import tint from '../assets/cap-hero-tint.png';
+---
+
+<section class="stage cap-hero" aria-label="Our capabilities">
+  <div class="fill photo" aria-hidden="true">
+    <Image src={photo} alt="" widths={[960, 1280, 1672]} sizes="100vw" format="webp" quality={82} loading="eager" fetchpriority="high" />
+  </div>
+  <Image class="fill tint" src={tint} alt="" format="webp" quality={75} loading="eager" aria-hidden="true" />
+  <div class="fill corner" aria-hidden="true"></div>
+
+  <h1 class="headline">
+    <span class="line" style="--x:168;--base:739.14;--size:94">T-shirts made</span>
+    <span class="line l2" style="--x:168;--base:851.94;--size:94">start to finish,</span>
+    <span class="line l3" style="--x:168;--base:964.74;--size:94">under one roof</span>
+  </h1>
+</section>
+
+<style>
+  .cap-hero {
+    background: var(--navy);
+  }
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tint {
+    pointer-events: none;
+  }
+  /* mist corner at the bottom right, anchored to the window edge
+     (was lime; owner, 13 Dec 2026, desktop and phone) */
+  .corner {
+    background: var(--mist);
+    clip-path: polygon(
+      calc(100% - 337.48 * var(--u)) 100%,
+      100% calc(637.08 * var(--u)),
+      100% 100%
+    );
+  }
+  .headline {
+    margin: 0;
+    font-weight: 500;
+    color: var(--lime);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* the photo stays still: no animation (owner, 14 Nov 2026) */
+    .headline .line {
+      animation: line-up 1000ms var(--ease-out) 500ms both;
+    }
+    .headline .l2 { animation-delay: 620ms; }
+    .headline .l3 { animation-delay: 740ms; }
+    .corner {
+      animation: corner-in 900ms var(--ease-out) 300ms both;
+    }
+  }
+  @keyframes line-up {
+    from { clip-path: inset(0 0 100% 0); translate: 0 60%; }
+    to { clip-path: inset(0 0 -20% 0); translate: 0 0; }
+  }
+  @keyframes corner-in {
+    from { translate: 30% 30%; }
+    to { translate: 0 0; }
+  }
+
+  /* phone: still one full screen; the headline sits at the bottom left */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .cap-hero {
+      height: 100svh;
+      overflow: hidden;
+    }
+    .headline {
+      position: absolute;
+      left: var(--side);
+      right: var(--side);
+      bottom: calc(150 * var(--u));
+      font-size: calc(72 * var(--u));
+      line-height: 1.08;
+    }
+    .headline .line {
+      display: block;
+    }
+    .corner {
+      clip-path: polygon(calc(100% - 200 * var(--u)) 100%, 100% calc(100% - 240 * var(--u)), 100% 100%);
+    }
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+// 3D fabric viewer (owner, 12 Dec 2026): sits after the journey cards. The viewer
+// itself lives in public/viewer (three.js page), shown here in a frame.
+---
+
+<div class="fabric-wrap">
+<section class="fabric" aria-labelledby="fabric-title">
+  <h2 id="fabric-title">See your design on our fabrics</h2>
+  <iframe src="/viewer/index.html?v=21" title="3D T-shirt: pick a fabric, colour and print" loading="lazy" scrolling="no"></iframe>
+<script>
+  // fit the frame to the viewer so it never scrolls inside
+  const frame = document.querySelector<HTMLIFrameElement>(".fabric iframe");
+  // phones: size to the viewer itself so no blank band is left below it (owner, 13 Dec 2026)
+  const phone = matchMedia("(max-width: 767px), (max-width: 1199px) and (orientation: portrait)");
+  const fit = () => {
+    const doc = frame?.contentDocument; const d = doc?.documentElement; if (!frame || !d) return;
+    const main = doc.querySelector("main");
+    frame.style.height = (phone.matches && main ? main.offsetHeight : d.scrollHeight) + "px";
+  };
+  frame?.addEventListener("load", () => { fit(); new ResizeObserver(fit).observe(frame.contentDocument!.body); });
+  addEventListener("resize", fit);
+</script>
+</section>
+</div>
+
+<style>
+  /* same scale and heading as the journey section: Neue Montreal medium 80 design px at x 168,
+     viewer on the right (owner, 12 Dec 2026) */
+  .fabric {
+    --u: min(100cqw / 1920, 100svh / 1080);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: calc(168 * var(--u)) calc(520 * var(--u)) 1fr;
+    align-items: start;
+    background: #f0f2f1;
+    padding: calc(120 * var(--u)) 0;
+  }
+  h2 {
+    grid-column: 2;
+    margin: 0;
+    font-family: 'PP Neue Montreal', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: calc(80 * var(--u));
+    line-height: 1.2;
+    color: #323446;
+  }
+  iframe {
+    grid-column: 3;
+    width: calc(100% - 60 * var(--u)) !important;
+    display: block;
+    width: 100%;
+    height: 820px;
+    border: 0;
+    border-radius: 28px;
+    background: #f0f2f1;
+  }
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    /* less room above the heading on phones (owner, 13 Dec 2026) */
+    .fabric { display: block; padding: 16px 20px 80px; }
+    h2 { font-size: clamp(36px, 9vw, 56px); line-height: 1.15; margin-bottom: 32px; }
+  }
+</style>

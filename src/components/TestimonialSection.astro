@@ -1,0 +1,415 @@
+---
+// HomePage.ai, Artboard 4: client video and quote.
+import { Image } from 'astro:assets';
+import photo from '../assets/testimonial-photo.jpg';
+import tint from '../assets/testimonial-tint.png';
+---
+
+<section class="stage testimonial" aria-label="What clients say">
+  <!-- heading above the testimonials (owner, 17 Nov 2026) -->
+  <h2 class="t-head">Testimonials</h2>
+  <!-- phones: three testimonials slide right to left, with dots. Desktop shows the
+       first one only, as in the file. Slides 2 and 3 wait for the owner's real quotes. -->
+  <div class="t-track" data-ttrack>
+  <div class="t-slide" data-tslide data-active>
+  {/* the video isn't here yet: the photo shows without a play button until it is */}
+  <div class="abs video" style="--l:211.68;--t:48.08;--w:760.6;--h:443.66">
+    <span class="photo">
+      <Image src={photo} alt="" widths={[760, 1140, 1520]} sizes="40vw" format="webp" quality={82} />
+    </span>
+    <Image class="tint" src={tint} alt="" format="webp" quality={80} />
+  </div>
+
+  <blockquote class="quote">
+    <p>
+      <span class="line" style="--x:1048.62;--base:111.26;--size:44">In a fast-moving fashion world,</span>
+      <span class="line" style="--x:1048.62;--base:164.06;--size:44">you need a team who values</span>
+      <span class="line tight" style="--x:1048.62;--base:216.86;--size:44">craftsmanship, consistency, and</span>
+      <span class="line" style="--x:1048.62;--base:269.66;--size:44">long-term relationships over</span>
+      <span class="line tight" style="--x:1048.62;--base:322.46;--size:44">shortcuts.</span>
+    </p>
+    <footer>
+      <cite class="line name" style="--x:1048.62;--base:456.05;--size:44">Raghav Mittal</cite>
+      <span class="line role" style="--x:1048.62;--base:489.64;--size:27">Founder, Spykar</span>
+    </footer>
+  </blockquote>
+  </div>
+  {
+    [2, 3].map((n) => (
+      <div class="t-slide extra" data-tslide>
+        <div class="video empty" aria-hidden="true">
+          <span>photo to come</span>
+        </div>
+        <blockquote class="quote">
+          <p>Testimonial {n} to come: the owner will send the client's words.</p>
+          <footer>
+            <cite class="name">Client name</cite>
+            <span class="role">Role, brand</span>
+          </footer>
+        </blockquote>
+      </div>
+    ))
+  }
+  </div>
+  <div class="t-dots" role="group" aria-label="Choose a testimonial">
+    {[0, 1, 2].map((i) => (
+      <button type="button" class="dot" data-tdot={i} aria-label={`Testimonial ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
+        <span aria-hidden="true" />
+      </button>
+    ))}
+  </div>
+</section>
+
+<script>
+  // phones: the testimonials move on by themselves every 5 seconds, right to left;
+  // a swipe or a dot shows another one, and the 5 seconds start again
+  const phone = window.matchMedia('(max-width: 767px), (max-width: 1199px) and (orientation: portrait)');
+  for (const track of document.querySelectorAll<HTMLElement>('[data-ttrack]')) {
+    const slides = [...track.querySelectorAll<HTMLElement>('[data-tslide]')];
+    const dots = [...document.querySelectorAll<HTMLButtonElement>('[data-tdot]')];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let timer = 0;
+    const mark = (i: number) => {
+      current = i;
+      dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    // phones swipe-scroll between slides; desktop swaps them in place
+    const go = (i: number, instant = false) => {
+      const n = (i + slides.length) % slides.length;
+      if (phone.matches) {
+        // every slide can be reached by swiping, so none is locked
+        slides.forEach((sl) => sl.removeAttribute('inert'));
+        track.scrollTo({ left: n * track.clientWidth, behavior: still || instant ? 'auto' : 'smooth' });
+      } else {
+        slides.forEach((sl, k) => {
+          sl.toggleAttribute('data-active', k === n);
+          sl.toggleAttribute('data-left', !instant && k === current && k !== n);
+          sl.toggleAttribute('inert', k !== n);
+        });
+      }
+      mark(n);
+    };
+    const restart = () => {
+      window.clearInterval(timer);
+      if (still) return;
+      timer = window.setInterval(() => {
+        if (!document.hidden) go(current + 1);
+      }, 5000);
+    };
+    go(0, true);
+    track.addEventListener('pointerenter', () => window.clearInterval(timer));
+    track.addEventListener('pointerleave', restart);
+    let settle = 0;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (!phone.matches) return;
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => mark(Math.round(track.scrollLeft / track.clientWidth)), 80);
+      },
+      { passive: true },
+    );
+    track.addEventListener('touchstart', restart, { passive: true });
+    dots.forEach((d, i) =>
+      d.addEventListener('click', () => {
+        go(i);
+        restart();
+      }),
+    );
+    // a tablet turned round: show the same slide in the new layout
+    phone.addEventListener('change', () => {
+      go(current, true);
+      restart();
+    });
+    restart();
+  }
+</script>
+
+<style>
+  .testimonial {
+    background: var(--lime);
+    color: var(--navy);
+  }
+
+  /* desktop (owner, 17 Nov 2026): a heading at the top; the testimonials sit
+     152 lower than in the file to make room, and three of them take turns,
+     sliding in from the right, with dots under the quote */
+  .t-head {
+    position: absolute;
+    left: calc(var(--cx) + 211.68 * var(--u) + (211.68 / 960 - 1) * var(--cx));
+    top: calc(92 * var(--u));
+    margin: 0;
+    font-weight: 500;
+    font-size: calc(56 * var(--u));
+    line-height: 1;
+    color: var(--navy);
+  }
+  .t-track {
+    position: absolute;
+    inset: 0;
+    translate: 0 calc(152 * var(--u));
+  }
+  .t-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    translate: calc(80 * var(--u)) 0;
+    transition:
+      opacity 500ms var(--ease-out),
+      translate 700ms var(--ease-out),
+      visibility 0s linear 700ms;
+  }
+  .t-slide[data-left] {
+    translate: calc(-80 * var(--u)) 0;
+  }
+  .t-slide[data-active] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 500ms var(--ease-out) 120ms,
+      translate 700ms var(--ease-out);
+  }
+  /* testimonials 2 and 3, laid out like the first */
+  .extra .video {
+    position: absolute;
+    left: calc(var(--cx) + 211.68 * var(--u) + (211.68 / 960 - 1) * var(--cx));
+    top: calc(48.08 * var(--u));
+    width: calc(760.6 * var(--u));
+    height: calc(443.66 * var(--u));
+  }
+  .video.empty {
+    display: grid;
+    place-items: center;
+    background: rgb(50 52 70 / 0.1);
+    color: rgb(50 52 70 / 0.55);
+    font-size: calc(24 * var(--u));
+  }
+  .extra .quote {
+    position: absolute;
+    left: calc(var(--cx) + 1048.62 * var(--u) + (1048.62 / 960 - 1) * var(--cx));
+    top: calc(79.14 * var(--u));
+    width: calc(700 * var(--u));
+    font-size: calc(44 * var(--u));
+    line-height: 1.2;
+  }
+  .extra .quote footer {
+    margin-top: calc(60 * var(--u));
+  }
+  .extra .name {
+    display: block;
+    font-size: calc(44 * var(--u));
+  }
+  .extra .role {
+    display: block;
+    margin-top: calc(8 * var(--u));
+    font-size: calc(27 * var(--u));
+  }
+  .t-dots {
+    position: absolute;
+    left: calc(var(--cx) + 1048.62 * var(--u) + (1048.62 / 960 - 1) * var(--cx) - 17px);
+    top: calc(690 * var(--u));
+    display: flex;
+  }
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .dot span {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-pill);
+    background: var(--navy);
+    opacity: 0.3;
+    transition:
+      width 300ms var(--ease-out),
+      opacity 300ms var(--ease-out);
+  }
+  .dot[aria-current='true'] span {
+    width: 26px;
+    opacity: 1;
+  }
+
+  .video {
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: var(--r-panel);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .photo {
+    position: absolute;
+    /* image placement from the file, relative to the rounded frame */
+    left: calc((206.62 - 211.68) * var(--u));
+    top: calc((35.22 - 48.08) * var(--u));
+    width: calc(765.67 * var(--u));
+    height: calc(510.45 * var(--u));
+  }
+  .photo :global(img),
+  .video :global(.tint) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .video :global(.tint) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .play path {
+    fill: #fff;
+    opacity: 0.7;
+  }
+
+  .quote {
+    /* Telegraf's baseline sits at 0.73 of the type size */
+    --asc: 0.73;
+    margin: 0;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+  }
+  .quote p {
+    margin: 0;
+  }
+  .tight {
+    letter-spacing: -0.006em;
+    word-spacing: 0.006em;
+  }
+  /* our fonts everywhere (owner, 14 Nov 2026): Telegraf, like the quote, instead of the file's Sitka */
+  .name {
+    --asc: 0.73;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    font-style: normal;
+  }
+  .role {
+    font-weight: 200;
+    letter-spacing: -0.016em;
+    word-spacing: 0.016em;
+  }
+
+  /* phone: the video on top, the quote under it */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .testimonial {
+      padding: calc(100 * var(--u)) var(--side) calc(90 * var(--u));
+    }
+    .t-head {
+      position: static;
+      display: block;
+      margin: 0 0 calc(50 * var(--u));
+      font-weight: 500;
+      font-size: calc(46 * var(--u));
+      line-height: 1.15;
+      color: var(--navy);
+    }
+    /* the slides sit side by side; a swipe or the timer moves to the next */
+    .t-track {
+      position: static;
+      translate: none;
+      display: flex;
+      margin: 0 calc(-1 * var(--side));
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .t-track::-webkit-scrollbar {
+      display: none;
+    }
+    .t-slide,
+    .t-slide.extra {
+      position: relative;
+      inset: auto;
+      opacity: 1;
+      visibility: visible;
+      translate: none;
+      transition: none;
+      display: block;
+      flex: 0 0 100%;
+      padding: 0 var(--side);
+      scroll-snap-align: start;
+    }
+    .video {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 760.6 / 443.66;
+      display: block;
+    }
+    /* empty photo slot for the testimonials still to come */
+    .video.empty {
+      display: grid;
+      place-items: center;
+      background: rgb(50 52 70 / 0.1);
+      color: rgb(50 52 70 / 0.55);
+      font-size: calc(26 * var(--u));
+    }
+    .extra .video,
+    .extra .quote {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 100%;
+    }
+    .extra .quote {
+      width: auto;
+      font-size: calc(40 * var(--u));
+      line-height: 1.25;
+    }
+    .extra .quote footer {
+      margin-top: calc(44 * var(--u));
+    }
+    .extra .name {
+      font-size: calc(36 * var(--u));
+    }
+    .extra .role {
+      font-size: calc(26 * var(--u));
+    }
+    .t-dots {
+      position: static;
+      display: flex;
+      justify-content: center;
+      margin-top: calc(50 * var(--u));
+    }
+    .photo {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .photo :global(img) {
+      object-fit: cover;
+    }
+    .quote {
+      margin-top: calc(60 * var(--u));
+      font-size: calc(40 * var(--u));
+      line-height: 1.25;
+    }
+    .quote footer {
+      margin-top: calc(44 * var(--u));
+    }
+    .name {
+      display: block !important;
+      font-size: calc(36 * var(--u));
+    }
+    .role {
+      display: block !important;
+      margin-top: calc(8 * var(--u));
+      font-size: calc(26 * var(--u));
+    }
+  }
+</style>

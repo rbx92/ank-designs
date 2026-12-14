@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import HomeHero from '../components/HomeHero.astro';
+import TrustedSection from '../components/TrustedSection.astro';
+import IndustriesSection from '../components/IndustriesSection.astro';
+// Testimonials removed from the page (owner, 13 Dec 2026); the section file is kept
+// import TestimonialSection from '../components/TestimonialSection.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<Base title="ANK - Knitwear Manufacturer in India" description="We manufacture what the fashion imagines.">
+  <SiteHeader label="welcome" labelX={896.79} rotate />
+  <main>
+    <HomeHero />
+    <TrustedSection />
+    <IndustriesSection />
+    {/* <TestimonialSection /> */}
+  </main>
+  <SiteFooter />
+</Base>

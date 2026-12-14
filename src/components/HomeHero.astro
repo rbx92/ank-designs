@@ -1,0 +1,129 @@
+---
+// HomePage.ai, Artboard 1: first screen. The navigation bar lives in SiteHeader.
+import { Picture, Image } from 'astro:assets';
+import photo from '../assets/hero-photo.webp';
+import tint from '../assets/hero-tint.png';
+---
+
+<section class="stage hero" aria-label="ank">
+  <div class="fill photo" aria-hidden="true">
+    <Picture
+      src={photo}
+      alt=""
+      widths={[960, 1280, 1534]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <Image class="fill tint" src={tint} alt="" widths={[1280, 1920]} sizes="100vw" format="webp" quality={75} loading="eager" aria-hidden="true" />
+
+  <h1 class="headline">
+    <span class="line" style="--x:170.73;--base:848.59;--size:94">We manufacture what</span>
+    <span class="line l2" style="--x:170.73;--base:961.39;--size:94">the fashion imagines.</span>
+  </h1>
+
+  <a class="abs pill nest pill-cap" href="/capabilities/" style="--l:1459.2;--ax:1764;--t:908.88;--w:304.98;--h:70.52">
+    <span class="pill-fill" aria-hidden="true"></span>
+    <span class="line" style="--x:35.83;--base:44.83;--size:36.442">our capabilities</span>
+  </a>
+</section>
+
+
+<style>
+  .hero {
+    background: var(--navy);
+  }
+  .photo :global(picture),
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* matches the crop in the file: 73.9 of 203.6 spare pixels sit above */
+    object-position: 50% 36.3%;
+  }
+  .tint {
+    pointer-events: none;
+  }
+
+  /* same colours as "start your order" (owner, 20 Nov 2026): navy outline on
+     desktop, navy fills in on hover; filled navy with lime words on phones */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .pill-cap {
+      background: var(--navy);
+    }
+    .pill-cap .line {
+      color: var(--lime);
+    }
+    .pill-cap .pill-fill {
+      background: var(--lime);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pill-cap:hover .line {
+        color: var(--navy);
+      }
+    }
+  }
+
+  .headline {
+    margin: 0;
+    font-weight: 500;
+    color: var(--lime);
+    word-spacing: -0.019em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .photo {
+      animation: settle 1800ms var(--ease-out) both;
+    }
+    .headline .line {
+      animation: line-up 1000ms var(--ease-out) 500ms both;
+    }
+    .headline .l2 {
+      animation-delay: 620ms;
+    }
+    /* the pill has no load animation, like every other button (owner, 14 Nov 2026) */
+  }
+
+  @keyframes settle {
+    from { transform: scale(1.08); }
+    to { transform: scale(1); }
+  }
+  @keyframes line-up {
+    from { clip-path: inset(0 0 100% 0); translate: 0 60%; }
+    to { clip-path: inset(0 0 -20% 0); translate: 0 0; }
+  }
+
+  /* phone: still one full screen; the headline and pill sit at the bottom left */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .hero {
+      height: 100svh;
+      overflow: hidden;
+    }
+    /* focus point picked by the owner on a phone (17 Nov 2026) */
+    .photo :global(img) {
+      object-position: 20.5% 50%;
+    }
+    .headline {
+      position: absolute;
+      left: var(--side);
+      right: var(--side);
+      bottom: calc(190 * var(--u));
+      font-size: calc(66 * var(--u));
+      line-height: 1.08;
+    }
+    .headline .line {
+      display: block;
+    }
+    .pill-cap {
+      position: absolute !important;
+      left: var(--side) !important;
+      bottom: calc(80 * var(--u));
+      font-size: calc(22 * var(--u));
+      top: auto !important;
+    }
+  }
+</style>

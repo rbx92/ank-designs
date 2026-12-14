@@ -1,0 +1,267 @@
+/* Fonts. The design uses PP Neue Montreal Book (400) and Medium (500), and PP Telegraf.
+   400: Regular is the closest match to the file's Book (Text Book is a wider small-size cut).
+   500: Medium, as in the file. Personal-use files for now; swap in the licensed ones before launch. */
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('/fonts/PPNeueMontreal-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('/fonts/PPNeueMontreal-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* PP Telegraf: Regular (cards, quote) and UltraLight (quote role line), as in the file */
+@font-face {
+  font-family: 'PP Telegraf';
+  src: url('/fonts/PPTelegraf-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PP Telegraf';
+  src: url('/fonts/PPTelegraf-Ultralight.woff2') format('woff2');
+  font-weight: 200;
+  font-display: swap;
+}
+
+/* lets the "pen" position of the written-in welcome animate smoothly */
+@property --pen {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+:root {
+  /* colours taken from HomePage.ai */
+  --lime: #d4f28b;
+  --navy: #323446;
+  --grey: #575860;
+  --red: #a50808;
+  --mist: #f0f2f1;
+
+  /* 1 design pixel. Each 1920 x 1080 artboard is scaled to fit one browser window:
+     by height on wide windows, by width on narrow ones.
+     cqw = page width without the scrollbar. */
+  --u: min(100cqw / 1920, 100svh / 1080);
+  /* left edge of the 1920-wide artboard, centred in the window */
+  --cx: calc((100cqw - 1920 * var(--u)) / 2);
+  /* On windows wider than 16:9, sizes follow the height, so side space appears.
+     To keep that space small, each item is pushed out toward its own side in
+     the design's proportions: an item anchored at design x (--ax) moves by
+     (ax / 960 - 1) x cx. Left-anchored items land at x / 1920 of the window width,
+     right-anchored ones the same from the right, centred ones stay centred.
+     --ax defaults to the item's left edge; groups set it once on their parent. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Corner rounding, one standard for the whole site:
+     - big panels (video, stacking cards): 61.5 design px, the file's card corner
+     - a box inside a panel: the panel's corner minus the space around it,
+       so both curves run parallel (card photo: 61.5 - 29.15 = 32.35)
+     - buttons: fully round (pills, menu circle) */
+  --r-panel: calc(61.5 * var(--u));
+  --r-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--navy);
+  font-family: 'PP Neue Montreal', system-ui, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+}
+
+body {
+  /* clip (not hidden) so the page keeps scrolling normally and the nav bar can stick */
+  overflow-x: clip;
+  container-type: inline-size;
+}
+
+/* in a layer so the cloth rail's own colours (Tailwind utilities) can win */
+@layer theme, base, utilities;
+@layer base {
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    color: inherit;
+    font: inherit;
+  }
+}
+
+/* ---------- Screen: one artboard, exactly one window tall ---------- */
+.stage {
+  /* baseline sits this far below the top of a line-height:1 box (Neue Montreal) */
+  --asc: 0.851;
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* a box placed by its design-pixel left / top / width / height on the artboard */
+.abs {
+  position: absolute;
+  left: calc(var(--cx) + var(--l) * var(--u) + (var(--ax, var(--l)) / 960 - 1) * var(--cx));
+  top: calc(var(--t) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+.abs > svg,
+.abs > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* a text line placed by its baseline, like Illustrator */
+.line {
+  position: absolute;
+  left: calc(var(--cx) + var(--x) * var(--u) + (var(--ax, var(--x)) / 960 - 1) * var(--cx));
+  top: calc((var(--base) - var(--asc, 0.851) * var(--size)) * var(--u));
+  margin: 0;
+  font-size: calc(var(--size) * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+}
+/* inside a placed box, children measure from that box, not the artboard */
+.nest > * {
+  --cx: 0px;
+}
+/* full-window backdrop layer */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* pill buttons: outer box includes the 2px stroke centred on the path */
+.pill {
+  border: calc(2 * var(--u)) solid var(--navy);
+  border-radius: var(--r-pill);
+  color: var(--navy);
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 160ms var(--ease-out);
+}
+.pill-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--navy);
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms var(--ease-out);
+  z-index: -1;
+}
+.pill .line {
+  transition: color 260ms var(--ease-out);
+}
+.pill:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover .pill-fill {
+    transform: scaleX(1);
+  }
+  .pill:hover .line {
+    color: var(--lime);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Pages that move in steps (contact): first scroll hides the bar, the next brings in
+   the footer (owner, 14 Nov 2026). The steps themselves are in pages/contact.astro. */
+html.snap body {
+  background: var(--mist);
+}
+html.snap .foot {
+  margin-top: 0;
+}
+
+/* ---------- Phone (up to 767 px wide) ----------
+   No phone artboards in the file, so phones get a one-column version of the
+   desktop design: same colours, type and words. 1 design px = 1/720 of the
+   phone's width; the side margin is 40 of those. Placed text joins the normal
+   flow and wraps; each section sets its own phone sizes. */
+@media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+  :root {
+    --u: calc(100cqw / 720);
+    --cx: 0px;
+    --r-panel: calc(44 * var(--u));
+    --side: calc(40 * var(--u));
+  }
+  .stage {
+    height: auto;
+    overflow: visible;
+  }
+}
+/* upright tablets use the same one-column layout, drawn a little smaller */
+@media (min-width: 768px) and (max-width: 1199px) and (orientation: portrait) {
+  :root {
+    --u: calc(100cqw / 1000);
+    --side: calc(60 * var(--u));
+  }
+}
+@media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+  .stage .line,
+  .stage .abs .line {
+    position: static;
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+    white-space: normal;
+  }
+  /* a space between design lines that now run on as one paragraph */
+  .stage .line + .line::before {
+    content: ' ';
+  }
+  /* pills size to their words */
+  .stage .pill {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    /* at least 44 px tall, so it is easy to tap */
+    min-height: 44px;
+    padding: calc(16 * var(--u)) calc(34 * var(--u));
+    border-width: calc(3 * var(--u));
+    font-size: calc(26 * var(--u));
+    line-height: 1;
+  }
+  .stage .pill .line {
+    position: static;
+  }
+}

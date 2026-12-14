@@ -1,0 +1,351 @@
+---
+// HomePage.ai, capabilities Artboards 2 to 6: "Plan your garment manufacturing journey with us".
+// Cards stack as you scroll: each card sticks a little lower than the one before
+// (same idea as the cards-stack component: sticky + small step down + small step forward).
+import { Image } from 'astro:assets';
+import tint from '../assets/hero-tint.png';
+import creatives from '../assets/card-creatives.jpg';
+import sourcing from '../assets/card-sourcing.jpg';
+import fabric from '../assets/card-fabric.jpg';
+import sampling from '../assets/card-sampling.jpg';
+import production from '../assets/card-production.jpg';
+import quality from '../assets/card-quality.jpg';
+import labeling from '../assets/card-labeling.jpg';
+import logistics from '../assets/card-logistics.jpg';
+
+// All numbers are the file's, in design pixels on the long artboard column
+// (capabilities Artboard 2 starts at y = 1080).
+const SECTION_TOP = 1080;
+const cards = [
+  {
+    top: 1176.4, img: creatives, ib: [778.4, 1114.0, 1318.1, 1788.6],
+    title: ['Creatives'], tb: 1247.98, bb: 1300.21,
+    body: ['We collaborate with brands to', 'develop their collections from', 'concept to creation. Clients can', 'work with us on developing new', 'ideas or bring their own designs,', 'references and creative direction', 'for production.'],
+  },
+  {
+    top: 1775.1, img: sourcing, ib: [573.8, 1799.3, 1347.0, 2314.7],
+    title: ['Sourcing'], tb: 1846.63, bb: 1898.86,
+    body: ['From fibre composition, fabric', 'construction and knit structures', 'to colours, GSM, texture and', 'finish, we source materials that', "align with your collection's", 'requirements, intended fit, feel,', 'performance and price point.'],
+  },
+  {
+    top: 2373.7, img: fabric, ib: [461.9, 2397.0, 1323.5, 2935.5],
+    title: ['Fabric', 'Customisation'], tb: 2445.28, bb: 2546.58,
+    body: ['Every collection has its own', 'identity. We help customise fabrics', 'through colour matching, dyeing,', 'washes, textures, finishes and', 'other treatments to achieve the', 'desired look and feel.'],
+  },
+  {
+    top: 2972.4, img: sampling, ib: [763.3, 2987.3, 1318.1, 3542.0],
+    title: ['Sampling'], tb: 3043.93, bb: 3096.16,
+    body: ['We develop samples based on', 'approved designs, fabric', 'specifications, measurements and', 'construction details. Each sample', 'goes through client review and', 'refinement until the fit, feel and', 'finish meet expectations.'],
+  },
+  {
+    top: 3571.1, img: production, ib: [660.2, 3593.3, 1407.9, 4091.6],
+    title: ['Production'], tb: 3642.59, bb: 3694.81,
+    body: ['Once samples and specifications', 'are approved, we move into bulk', 'production. Our focus is on', 'maintaining consistency, meeting', 'agreed timelines and preparing', 'collections for their planned', 'seasonal launches.'],
+  },
+  {
+    top: 4169.7, img: quality, ib: [772.9, 3994.5, 1323.6, 4820.5],
+    title: ['Quality Testing'], tb: 4241.24, bb: 4293.47,
+    body: ['An independent third-party', 'inspector checks quality', 'throughout production, from fabric', 'and stitching to measurements,', 'finishing and final checks,', 'confirming every order meets the', 'agreed specifications.'],
+  },
+  {
+    top: 4768.4, img: labeling, ib: [720.3, 4794.9, 1465.1, 5291.5],
+    title: ['White Labelling &', 'Packaging'], tb: 4839.89, bb: 4937.55,
+    body: ['We bring your brand identity into', 'every detail through customised', 'neck labels, wash-care labels, size', 'tags, hangtags and branded', 'packaging. From individual', 'T-shirt folding and polybags to', 'customised cartons and inserts,', 'everything is prepared in line with', 'your brand guidelines.'],
+  },
+  {
+    top: 5367.0, img: logistics, ib: [656.5, 5396.1, 1412.5, 5900.1],
+    title: ['Logistics'], tb: 5438.54, bb: 5486.16,
+    body: ['Once production and packaging are', 'complete, we coordinate dispatch', 'and delivery to your designated', 'warehouse or delivery destination,', 'in line with the agreed delivery', 'schedule.'],
+  },
+];
+const CARD = { left: 749.3, w: 1004.3, h: 549.7, frameL: 778.4, frameT: 29.2, frameW: 539.7, frameH: 491.4, textX: 1342.37, bodyX: 1342.54 };
+const firstTop = cards[0].top - SECTION_TOP;
+const lastBottom = cards[cards.length - 1].top + CARD.h - SECTION_TOP;
+// once the last card lands, the stack stays put for one screen before the page moves on
+const HOLD = 1080;
+// how much lower each stacked card sits than the one before (owner asked for more room)
+const STEP = 24;
+// grey space after the cards before the rail: the same gap the file leaves between
+// two cards (owner: the file's 563 px looked empty)
+const TAIL = cards[1].top - cards[0].top - CARD.h;
+const sectionH = lastBottom + HOLD + TAIL;
+---
+
+<section
+  class="journey"
+  aria-labelledby="journey-title"
+  style={`--sh:${sectionH};--c-left:${CARD.left};--c-w:${CARD.w};--c-h:${CARD.h};--first:${firstTop};--tail:${TAIL};--hold:${HOLD};--step:${STEP};--c-ax:${CARD.left + CARD.w}`}
+>
+  <div class="j-track">
+  <div class="j-head">
+    <h2 id="journey-title">
+      <span class="line" style="--x:168;--base:243;--size:80">Plan your</span>
+      <span class="line" style="--x:168;--base:339;--size:80">T-shirt</span>
+      <span class="line" style="--x:168;--base:435;--size:80">manufacturing</span>
+      <span class="line" style="--x:168;--base:531;--size:80">journey with us</span>
+    </h2>
+  </div>
+  </div>
+
+  <ol class="cards" role="list">
+    {
+      cards.map((c, i) => {
+        const last = cards.length - 1;
+        const mb = (last - i) * STEP;
+        const prevGap = i > 0 ? c.top - cards[i - 1].top - CARD.h : 0;
+        const mt = i > 0 ? prevGap - (last - (i - 1)) * STEP : 0;
+        const [ix0, iy0, ix1, iy1] = c.ib;
+        const frameTop = c.top + CARD.frameT;
+        return (
+          <li class="card" style={`--i:${i};--mb:${mb};--mt:${mt}`}>
+            <div
+              class="frame"
+              style={`--l:${CARD.frameL - CARD.left};--t:${CARD.frameT};--w:${CARD.frameW};--h:${CARD.frameH}`}
+            >
+              <span
+                class="photo"
+                style={`--px:${ix0 - CARD.frameL};--py:${iy0 - frameTop};--pw:${ix1 - ix0};--ph:${iy1 - iy0}`}
+              >
+                <Image src={c.img} alt="" widths={[600, 900, 1200]} sizes="45vw" format="webp" quality={80} />
+                <Image class="tint" src={tint} alt="" widths={[960, 1920]} sizes="40vw" format="webp" quality={75} aria-hidden="true" />
+              </span>
+            </div>
+            <h3 class="title">
+              {c.title.map((t, k) => (
+                <span class="line" style={`--x:${CARD.textX - CARD.left};--base:${c.tb + k * 52.8 - c.top};--size:44`}>
+                  {t}
+                </span>
+              ))}
+            </h3>
+            <p class="body">
+              {c.body.map((t, k) => (
+                <span class="line" style={`--x:${CARD.bodyX - CARD.left};--base:${c.bb + k * 26.4 - c.top};--size:22`}>
+                  {t}
+                </span>
+              ))}
+            </p>
+          </li>
+        );
+      })
+    }
+    <li class="hold" aria-hidden="true"></li>
+  </ol>
+</section>
+
+<style>
+  .journey {
+    --asc: 0.851;
+    /* the stack sits 50 below the navigation bar (bar ends at 137), the same gap the
+       bar keeps from the top of the window; the heading's capital tops line up with it */
+    --stack-top: 187;
+    position: relative;
+    height: calc(var(--sh) * var(--u));
+    background: var(--mist);
+  }
+
+  /* heading stays in place on the left while the cards scroll, and leaves
+     together with the finished stack (after Logistics), not after the grey tail */
+  .j-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc((var(--sh) - var(--tail)) * var(--u));
+    z-index: 1;
+    pointer-events: none;
+  }
+  .j-head {
+    position: sticky;
+    top: 0;
+    /* = where the last card's bottom edge rests (325 + 549.7), so both let go at once */
+    height: calc((var(--stack-top) + 7 * var(--step) + var(--c-h)) * var(--u));
+  }
+  .j-head h2 {
+    pointer-events: auto;
+  }
+  .j-head h2 {
+    margin: 0;
+    font-weight: 500;
+    color: var(--navy);
+  }
+
+  .cards {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: calc(var(--first) * var(--u)) 0 calc(var(--tail) * var(--u))
+      calc(var(--cx) + var(--c-left) * var(--u) + (var(--c-ax) / 960 - 1) * var(--cx));
+    list-style: none;
+    /* flex keeps the margins below exact (no margin collapsing) */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card {
+    --cx: 0px;
+    position: sticky;
+    flex: none;
+    /* sticks just below the navigation bar (ends at 137), each card one step lower than the last */
+    top: calc((var(--stack-top) + var(--i) * var(--step)) * var(--u));
+    width: calc(var(--c-w) * var(--u));
+    height: calc(var(--c-h) * var(--u));
+    /* the bottom margins line every card up on one edge, so the whole stack
+       leaves together; the top margin brings the spacing back to the file's gap */
+    margin-top: calc(var(--mt) * var(--u));
+    margin-bottom: calc(var(--mb) * var(--u));
+    border-radius: var(--r-panel);
+    background: var(--lime);
+    color: var(--navy);
+    /* soft navy shadow; the upward part falls on the card underneath as they stack */
+    box-shadow:
+      0 calc(-12 * var(--u)) calc(36 * var(--u)) calc(-8 * var(--u)) rgb(50 52 70 / 0.22),
+      0 calc(4 * var(--u)) calc(14 * var(--u)) rgb(50 52 70 / 0.1);
+  }
+  /* empty room after the last card: the finished stack holds for one more screen */
+  .hold {
+    flex: none;
+    height: calc(var(--hold) * var(--u));
+  }
+
+  .frame {
+    position: absolute;
+    left: calc(var(--l) * var(--u));
+    top: calc(var(--t) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+    /* panel corner minus the 29.15 space around the photo */
+    border-radius: calc(var(--r-panel) - 29.15 * var(--u));
+    background: var(--mist);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .photo {
+    position: absolute;
+    left: calc(var(--px) * var(--u));
+    top: calc(var(--py) * var(--u));
+    width: calc(var(--pw) * var(--u));
+    height: calc(var(--ph) * var(--u));
+    transition: transform 700ms var(--ease-out);
+  }
+  /* the home photo's tint, laid over every photo to match the site's tone (owner) */
+  .photo :global(.tint) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Telegraf's baseline sits at 0.73 of the type size (Neue Montreal: 0.851) */
+  .title,
+  .body {
+    --asc: 0.73;
+  }
+  .title {
+    margin: 0;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.009em;
+  }
+  .body {
+    margin: 0;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    color: #606060;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .photo {
+      transform: scale(1.04);
+    }
+  }
+
+  /* phone: heading on top, then the cards, photo above the words; the cards
+     still stack as you scroll, each one a little lower than the last */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .journey {
+      height: auto;
+      padding: calc(120 * var(--u)) var(--side) calc(80 * var(--u));
+    }
+    .j-track,
+    .j-head {
+      position: static;
+      height: auto;
+    }
+    .j-head h2 {
+      font-size: calc(62 * var(--u));
+      line-height: 1.1;
+    }
+    .j-head .line {
+      position: static;
+      display: inline;
+      font-size: inherit;
+      white-space: normal;
+    }
+    .j-head .line + .line::before {
+      content: ' ';
+    }
+    .cards {
+      position: static;
+      margin-top: calc(60 * var(--u));
+      padding: 0;
+      align-items: stretch;
+    }
+    .card {
+      top: calc((150 + var(--i) * 18) * var(--u));
+      width: auto;
+      height: auto;
+      margin: 0 0 calc(32 * var(--u));
+      padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(36 * var(--u));
+    }
+    .frame {
+      position: relative;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 539.7 / 491.4;
+      border-radius: calc(var(--r-panel) - 24 * var(--u));
+    }
+    .photo {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .photo :global(img) {
+      object-fit: cover;
+    }
+    .card .line {
+      position: static;
+      display: inline;
+      font-size: inherit;
+      white-space: normal;
+    }
+    .card .line + .line::before {
+      content: ' ';
+    }
+    .title {
+      margin-top: calc(30 * var(--u));
+      padding: 0 calc(12 * var(--u));
+      font-size: calc(44 * var(--u));
+      line-height: 1.1;
+    }
+    .body {
+      margin-top: calc(14 * var(--u));
+      padding: 0 calc(12 * var(--u));
+      font-size: calc(25 * var(--u));
+      line-height: 1.4;
+    }
+    .hold {
+      display: none;
+    }
+  }
+</style>

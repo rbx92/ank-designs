@@ -1,0 +1,626 @@
+---
+// HomePage.ai, Artboard 2: trusted by, about, quality slide.
+import spykar from '../assets/logo-spykar.svg?raw';
+import ajio from '../assets/logo-ajio.svg?raw';
+import blueBuddha from '../assets/logo-bluebuddha.svg?raw';
+import recap from '../assets/logo-recap.svg?raw';
+import clai from '../assets/logo-clai.svg?raw';
+import illus from '../assets/illus-quality.svg?raw';
+import integrity from '../assets/illus-integrity.svg?raw';
+import partnership from '../assets/illus-partnership.svg?raw';
+
+// Slide 1 is drawn in the file. Slides 2 and 3 use the owner's tick and handshake
+// artwork, fitted to slide 1's drawing box (412, 734, 328 x 249) and centred in it.
+const slides = [
+  {
+    svg: illus,
+    art: [412, 645, 328, 249] as [number, number, number, number],
+    title: 'Quality without compromise',
+    body: ['We believe a great t-shirt starts with the right fabric, a considered fit,', 'and attention to every detail that goes into making it.'],
+  },
+  {
+    svg: integrity,
+    art: [446, 645, 260, 249] as [number, number, number, number],
+    title: 'Integrity in every interaction',
+    body: ['We believe good manufacturing is built on honest communication,', 'fair business practices, and commitments that mean something.'],
+  },
+  {
+    svg: partnership,
+    art: [448.6, 645, 254.8, 249] as [number, number, number, number],
+    title: 'Partnership over transactions',
+    body: ['We work with brands that value craftsmanship, consistency, and', 'long-term relationships over shortcuts.'],
+  },
+];
+
+// logo boxes from the file: left, top, width, height
+const logos = [
+  { name: 'Spykar', svg: spykar, box: [440, 90, 197, 53] },
+  { name: 'AJIO', svg: ajio, box: [729, 94, 146, 47] },
+  { name: 'Blue Buddha', svg: blueBuddha, box: [996, 94, 243, 47] },
+  { name: 'Recap', svg: recap, box: [1330, 85, 218, 62] },
+  { name: "C'LAI", svg: clai, box: [1622, 86, 143, 50] },
+];
+// one loop = the row as drawn (440 to 1765) plus the average gap between logos (94.5)
+const LOOP = 1765 - 440 + 94.5;
+const sets = [0, 1, 2];
+// no about page yet: the button leads to the capabilities page for now (desktop only)
+const ABOUT_PAGE = '/capabilities/';
+const box = (l: number, t: number, w: number, h: number) => `--l:${l};--t:${t};--w:${w};--h:${h}`;
+---
+
+<section class="stage trusted" id="about" aria-label="Trusted by">
+  <div class="fill panel" aria-hidden="true"></div>
+  <div class="top-band" aria-hidden="true"></div>
+  <div class="fill band" aria-hidden="true"></div>
+
+  <!-- option C (owner, 12 Dec 2026): shorter statement and the values slider in a
+       lime card. The logo strip went back to the two gliding lines (owner, same day). -->
+  <h2 class="trusted-by">
+    <span class="line" style="--x:156.86;--base:134;--size:28">trusted by</span>
+    <span class="line" style="--x:156.86;--base:167.6;--size:28">industry leaders</span>
+  </h2>
+
+  <div class="marquee" style={`--loop:${LOOP}`}>
+    <div class="track">
+      {
+        sets.map((s) => (
+          <ul class="set" role="list" aria-hidden={s > 0 ? 'true' : undefined} style={`--s:${s}`}>
+            {logos.map((logo) => (
+              <li
+                class="logo"
+                aria-label={s === 0 ? logo.name : undefined}
+                style={`--lx:${logo.box[0] - 440};--ly:${logo.box[1] - 85};--lw:${logo.box[2]};--lh:${logo.box[3]}`}
+                set:html={logo.svg}
+              />
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- second line of the same logos, gliding the other way (owner, 18 Nov 2026) -->
+  <div class="marquee rev" style={`--loop:${LOOP}`} aria-hidden="true">
+    <div class="track">
+      {
+        sets.map((s) => (
+          <ul class="set" role="list"  style={`--s:${s}`}>
+            {logos.map((logo) => (
+              <li
+                class="logo"
+                
+                style={`--lx:${logo.box[0] - 440};--ly:${logo.box[1] - 85};--lw:${logo.box[2]};--lh:${logo.box[3]}`}
+                set:html={logo.svg}
+              />
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+
+  <h2 class="about">We are a private label knitwear manufacturer that provides one‑stop solutions, from fabrics to finished goods, for global clients.</h2>
+
+  <!-- same height, text size and side space as "start your order"; same centre as in the file -->
+  {
+    ABOUT_PAGE && (
+      <a class="abs pill nest" href={ABOUT_PAGE} style={`${box(830.1, 500, 259.8, 46.73)};--ax:960`}>
+        <span class="pill-fill" aria-hidden="true"></span>
+        <span class="line" style="--x:30.76;--base:28.91;--size:23.79">about our company</span>
+      </a>
+    )
+  }
+
+  <div class="abs value-card" style={`${box(330, 600, 1260, 340)};--ax:960`} aria-hidden="true"></div>
+  <div class="slider" style="--ax:960" data-slider aria-roledescription="carousel" aria-label="What we stand for">
+    {
+      slides.map((s, i) => (
+        <div
+          class="slide"
+          data-slide
+          data-active={i === 0 ? '' : undefined}
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${slides.length}`}
+          aria-hidden={i === 0 ? undefined : 'true'}
+        >
+          <div class="abs illus" style={box(...s.art)} aria-hidden="true" set:html={s.svg} />
+          <h3 class="line heading" style="--x:814.27;--base:748.5;--size:55">{s.title}</h3>
+          <p class="body">
+            <span class="line" style="--x:816.88;--base:790.07;--size:23">{s.body[0]}</span>
+            <span class="line" style="--x:816.88;--base:817.67;--size:23">{s.body[1]}</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <button class="abs arrow" type="button" aria-label="Previous" data-prev style={box(260, 830, 40, 58)}>
+    <svg viewBox="260 830 40 58" aria-hidden="true"><path d="M290.97 881.09L268.46 858.59L290.93 836.12" /></svg>
+  </button>
+  <button class="abs arrow next" type="button" aria-label="Next" data-next style={`${box(1650, 830, 40, 58)};--ax:1690`}>
+    <svg viewBox="1650 830 40 58" aria-hidden="true"><path d="M1658.82 836.12L1681.32 858.63L1658.86 881.09" /></svg>
+  </button>
+
+  <!-- phones: three dots under the slide instead of the arrows (owner) -->
+  <div class="dots" role="group" aria-label="Choose a slide">
+    {
+      slides.map((s, i) => (
+        <button type="button" class="dot" data-dot={i} aria-label={s.title} aria-current={i === 0 ? 'true' : undefined}>
+          <span aria-hidden="true" />
+        </button>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  // arrows step through the slides and wrap round at either end
+  for (const section of document.querySelectorAll<HTMLElement>('.trusted')) {
+    const slider = section.querySelector<HTMLElement>('[data-slider]');
+    const slides = [...section.querySelectorAll<HTMLElement>('[data-slide]')];
+    if (!slider || slides.length < 2) continue;
+    let current = 0;
+    const dots = [...section.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const show = (next: number, back: boolean) => {
+      slider.toggleAttribute('data-back', back);
+      slides[current].removeAttribute('data-active');
+      slides[current].setAttribute('aria-hidden', 'true');
+      current = (next + slides.length) % slides.length;
+      slides[current].setAttribute('data-active', '');
+      slides[current].removeAttribute('aria-hidden');
+      dots.forEach((d, i) => (i === current ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    // moves on by itself every 5 seconds; waits while the mouse or keyboard is on
+    // the slide band, and starts the 5 seconds again after an arrow is pressed
+    const AUTO_MS = 5000;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    let held = false;
+    const restart = () => {
+      window.clearInterval(timer);
+      if (still) return;
+      timer = window.setInterval(() => {
+        if (!held && !document.hidden) show(current + 1, false);
+      }, AUTO_MS);
+    };
+    const band = [slider, ...section.querySelectorAll<HTMLElement>('[data-prev], [data-next], .dots')];
+    for (const el of band) {
+      el.addEventListener('pointerenter', () => (held = true));
+      el.addEventListener('pointerleave', () => (held = false));
+      el.addEventListener('focusin', () => (held = true));
+      el.addEventListener('focusout', () => (held = false));
+    }
+    section.querySelector('[data-prev]')?.addEventListener('click', () => {
+      show(current - 1, true);
+      restart();
+    });
+    section.querySelector('[data-next]')?.addEventListener('click', () => {
+      show(current + 1, false);
+      restart();
+    });
+    dots.forEach((d, i) =>
+      d.addEventListener('click', () => {
+        if (i !== current) show(i, i < current);
+        restart();
+      }),
+    );
+    restart();
+  }
+</script>
+
+<style>
+  .trusted {
+    background: #fff;
+    color: var(--navy);
+  }
+  /* grey panel 127 to 1075.7, lime band 0 to 232.6, both running edge to edge */
+  .panel {
+    top: calc(127.088 * var(--u));
+    height: calc(948.583 * var(--u));
+    background: var(--mist);
+  }
+  .top-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc(232.565 * var(--u));
+    background: var(--lime);
+  }
+  /* slide band: the same grey as the statement panel (owner, 17 Nov 2026; was lime) */
+  .band {
+    background: var(--mist);
+  }
+
+  /* the statement: two lines, left aligned, centred on the logo row */
+  .trusted-by {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 400;
+  }
+
+  /* logos glide right to left, starting just past "trusted by" */
+  .marquee {
+    /* design x where the strip starts, just past the "trusted by" statement */
+    --ms: 434;
+    position: absolute;
+    left: calc(var(--cx) + var(--ms) * var(--u) + (var(--ms) / 960 - 1) * var(--cx));
+    right: 0;
+    top: calc(55 * var(--u));
+    height: calc(62 * var(--u));
+    overflow: hidden;
+    /* soft fade at both ends: logos fade in over the gap after "trusted by"
+       (to where the first logo starts, 440) and fade out across the right
+       gutter, from the site's right content line (1756, the menu circle's edge)
+       to the window edge. 100cqw / 1920 = one design pixel spread to the window. */
+    --spread: calc(100cqw / 1920);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 calc(100 * var(--spread)),
+      #000 calc((1656 - var(--ms)) * var(--spread)),
+      transparent calc((1756 - var(--ms)) * var(--spread)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 calc(100 * var(--spread)),
+      #000 calc((1656 - var(--ms)) * var(--spread)),
+      transparent calc((1756 - var(--ms)) * var(--spread)),
+      transparent 100%
+    );
+  }
+  /* two lines of logos, centred together on "trusted by industry leaders" */
+  .marquee.rev {
+    /* more white space between and above the logo lines (owner, 18 and 20 Nov 2026) */
+    top: calc(167 * var(--u));
+  }
+
+  /* option C (owner, 12 Dec 2026): shorter statement, centred */
+  .trusted .about {
+    position: absolute;
+    left: 50%;
+    top: calc(318 * var(--u));
+    width: calc(1640 * var(--u));
+    translate: -50% 0;
+    font-size: calc(56 * var(--u));
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .value-card {
+    background: var(--lime);
+    border-radius: var(--r-panel);
+  }
+  .trusted .body {
+    color: var(--navy);
+  }
+  .track {
+    position: absolute;
+    left: calc(100 * var(--u));
+    top: 0;
+    height: 100%;
+    width: calc(var(--loop) * 3 * var(--u));
+  }
+  .set {
+    position: absolute;
+    left: calc(var(--s) * var(--loop) * var(--u));
+    top: 0;
+    width: calc(var(--loop) * var(--u));
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .logo {
+    position: absolute;
+    left: calc(var(--lx) * var(--u));
+    top: calc(var(--ly) * var(--u));
+    width: calc(var(--lw) * var(--u));
+    height: calc(var(--lh) * var(--u));
+    color: var(--grey);
+    transition: color 260ms var(--ease-out);
+  }
+  .logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      animation: glide 30s linear infinite;
+    }
+    /* the second line runs the other way, half a loop apart so the logos don't line up */
+    .rev .track {
+      animation-direction: reverse;
+      animation-delay: -15s;
+    }
+    .marquee:hover .track {
+      animation-play-state: paused;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover {
+      color: var(--navy);
+    }
+  }
+  @keyframes glide {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(var(--loop) * -1 * var(--u))); }
+  }
+
+  .about {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  /* slide heading and text in Telegraf (owner, 17 Nov 2026);
+     Telegraf's baseline sits at 0.73 of the type size */
+  .heading {
+    --asc: 0.73;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    font-weight: 400;
+  }
+  .body {
+    --asc: 0.73;
+    margin: 0;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    color: #606060;
+  }
+
+  /* slider: one slide shows at a time; the next one slides in from the side it was asked for */
+  .illus {
+    color: var(--navy);
+  }
+  /* heavier lines (owner, 17 Nov 2026): a thin outline of the same navy around
+     each drawn shape thickens every line evenly; let it reach past the box */
+  .illus,
+  .illus :global(svg) {
+    overflow: visible;
+  }
+  .illus :global(path) {
+    stroke: var(--navy);
+    stroke-width: 1.2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .slide {
+    --dir: 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 500ms var(--ease-out),
+      visibility 0s linear 500ms;
+  }
+  .slide .illus,
+  .slide .line {
+    translate: calc(var(--dir) * 40 * var(--u)) 0;
+    transition: translate 700ms var(--ease-out);
+  }
+  .slide[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 500ms var(--ease-out) 120ms;
+  }
+  .slide[data-active] .illus,
+  .slide[data-active] .line {
+    translate: 0 0;
+  }
+  .slide[data-active] .line {
+    transition-delay: 80ms;
+  }
+  .slider[data-back] .slide {
+    --dir: -1;
+  }
+
+  /* three dots under the slide instead of the arrows (owner, 17 Nov 2026);
+     the shown slide's dot is navy and longer */
+  .dots {
+    position: absolute;
+    left: 50%;
+    top: calc(958 * var(--u));
+    display: flex;
+    translate: -50% 0;
+  }
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .dot span {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-pill);
+    background: var(--navy);
+    opacity: 0.3;
+    transition:
+      width 300ms var(--ease-out),
+      opacity 300ms var(--ease-out);
+  }
+  .dot[aria-current='true'] span {
+    width: 26px;
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dot:hover span {
+      opacity: 0.6;
+    }
+    .dot[aria-current='true']:hover span {
+      opacity: 1;
+    }
+  }
+
+  .arrow {
+    display: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    /* navy, so the arrows can be seen on the lime (owner, design check) */
+    opacity: 0.8;
+    transition: translate 260ms var(--ease-out), opacity 260ms var(--ease-out);
+  }
+  .arrow svg {
+    overflow: visible;
+  }
+  .arrow path {
+    fill: none;
+    stroke: var(--navy);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .arrow:hover {
+      opacity: 1;
+      translate: calc(-6 * var(--u)) 0;
+    }
+    .arrow.next:hover {
+      translate: calc(6 * var(--u)) 0;
+    }
+  }
+
+  /* phone: one column. Lime band with the logos, the grey panel with the
+     statement, then the lime slide band with a slanted top. The coloured
+     layers sit in the same grid rows as the content they hold. */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .trusted {
+      display: grid;
+      grid-template-columns: 100%;
+    }
+    .trusted > * {
+      grid-column: 1;
+    }
+    .top-band,
+    .panel,
+    .band {
+      position: static;
+      width: auto;
+      height: auto;
+      z-index: -1;
+    }
+    .top-band { grid-row: 1 / 3; }
+    .panel { grid-row: 3 / 5; }
+    .band {
+      grid-row: 5 / 6;
+    }
+
+    .trusted-by {
+      grid-row: 1;
+      padding: calc(80 * var(--u)) var(--side) 0;
+      /* centred and smaller on phones (owner) */
+      font-size: calc(30 * var(--u));
+      line-height: 1.2;
+      text-align: center;
+    }
+    /* one line on phones (owner) */
+    .trusted-by .line {
+      display: inline;
+    }
+    .marquee {
+      grid-row: 2;
+      position: relative;
+      left: 0;
+      top: auto;
+      height: calc(62 * var(--u));
+      margin: calc(44 * var(--u)) 0 calc(80 * var(--u));
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    }
+    .track {
+      left: 0;
+    }
+    /* phones keep one line of logos */
+    .marquee.rev {
+      display: none;
+    }
+
+    .about {
+      grid-row: 3;
+      padding: calc(100 * var(--u)) var(--side) 0;
+      font-size: calc(44 * var(--u));
+      line-height: 1.22;
+      text-align: center;
+    }
+    .about {
+      padding-bottom: calc(130 * var(--u));
+    }
+    /* the about button shows on desktop only (owner, 17 Nov 2026) */
+    .trusted > .pill {
+      display: none !important;
+      grid-row: 4;
+      justify-self: center;
+      margin: calc(44 * var(--u)) 0 calc(130 * var(--u));
+    }
+
+    .slider {
+      grid-row: 5;
+      display: grid;
+      padding: calc(40 * var(--u)) var(--side) calc(150 * var(--u));
+    }
+    .slide {
+      grid-area: 1 / 1;
+      text-align: center;
+    }
+    .slide .illus {
+      position: relative;
+      left: auto;
+      top: auto;
+      margin: 0 auto;
+    }
+    .slide .heading {
+      display: block;
+      margin: calc(44 * var(--u)) 0 0;
+      font-size: calc(46 * var(--u));
+      line-height: 1.15;
+    }
+    .slide .body {
+      margin-top: calc(18 * var(--u));
+      font-size: calc(25 * var(--u));
+      line-height: 1.4;
+    }
+    .dots {
+      grid-row: 5;
+      align-self: end;
+      justify-self: center;
+      position: static;
+      translate: none;
+      margin-bottom: calc(50 * var(--u));
+    }
+
+    /* option C on phones: the statement, then the slide inside a lime card */
+    .trusted .about {
+      position: static;
+      width: auto;
+      translate: none;
+      font-size: calc(44 * var(--u));
+      line-height: 1.22;
+    }
+    .value-card {
+      grid-row: 5;
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0 var(--side) calc(110 * var(--u));
+      z-index: 0;
+    }
+    .slider {
+      position: relative;
+      z-index: 1;
+      padding: calc(70 * var(--u)) calc(var(--side) + 30 * var(--u)) calc(230 * var(--u));
+    }
+    .dots {
+      position: relative;
+      top: auto;
+      left: auto;
+      z-index: 1;
+      margin-bottom: calc(140 * var(--u));
+    }
+  }
+</style>

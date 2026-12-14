@@ -1,0 +1,283 @@
+---
+// Website.ai, "Artboard 8 copy": different industries, made to your standard.
+// The photo box shows one industry at a time; it moves on by itself every few
+// seconds, and hovering or clicking a name shows that one. Photos: Unsplash.
+import { Image } from 'astro:assets';
+import tint from '../assets/hero-tint.png';
+import cafe from '../assets/industries/cafe.jpg';
+import corporate from '../assets/industries/corporate.jpg';
+import events from '../assets/industries/events.jpg';
+import fashion from '../assets/industries/fashion.jpg';
+
+// order and list from the owner (12 Dec 2026): fashion first, then corporate and
+// events; weddings and wellness removed; education, sports and non-profits
+// removed (owner, 13 Dec 2026)
+const industries = [
+  { name: 'Fashion & Apparel Brands', img: fashion },
+  { name: 'Corporate & IT', img: corporate },
+  { name: 'Events & Entertainment', img: events },
+  { name: 'Cafés & Hospitality', img: cafe },
+];
+// list geometry from the file (one rule between each pair of names)
+const FIRST_BASE = 401.74;
+const PITCH = 64.445;
+const RULES = [422.35, 485.2, 552.04, 614.1, 677.75, 743.79, 806.65, 874.28].slice(0, industries.length - 1);
+const BOX = { l: 230.52, t: 286.22, w: 964.48 - 230.52, h: 1004.02 - 286.22 };
+const LIST = { x: 1050.81, ruleL: 1052.91, ruleR: 1616.4 };
+---
+
+<section class="stage industries" aria-labelledby="industries-title" data-industries>
+  <div class="fill field" aria-hidden="true"></div>
+
+  <h2 id="industries-title" class="head">
+    <span class="line" style="--x:238;--ax:960;--base:142.8;--size:56">Different industries. Different needs. Made to your standard.</span>
+  </h2>
+
+  <div class="abs box" style={`--l:${BOX.l};--t:${BOX.t};--w:${BOX.w};--h:${BOX.h};--ax:960`}>
+    {
+      industries.map((it, i) => (
+        <Image
+          class="shot"
+          src={it.img}
+          alt={it.name}
+          widths={[600, 900, 1400]}
+          sizes="40vw"
+          format="webp"
+          quality={78}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          data-shot={i}
+          data-on={i === 0 ? '' : undefined}
+        />
+      ))
+    }
+    <Image class="tint" src={tint} alt="" widths={[960, 1920]} sizes="40vw" format="webp" quality={75} aria-hidden="true" />
+  </div>
+
+  <ul class="list" role="list">
+    {
+      industries.map((it, i) => {
+        // each name's tap area runs from the rule above it to the rule below it
+        const top = i === 0 ? FIRST_BASE - PITCH + 20.6 : RULES[i - 1];
+        const bottom = i < RULES.length ? RULES[i] : FIRST_BASE + i * PITCH + 20.6;
+        return (
+          <li>
+            <button
+              type="button"
+              class="abs pick nest"
+              style={`--l:${LIST.ruleL};--t:${top};--w:${LIST.ruleR - LIST.ruleL};--h:${bottom - top};--ax:960`}
+              data-pick={i}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              <span class="line" style={`--x:${LIST.x - LIST.ruleL};--base:${FIRST_BASE + i * PITCH - top};--size:42.965`}>
+                {it.name}
+              </span>
+            </button>
+          </li>
+        );
+      })
+    }
+  </ul>
+  {
+    RULES.map((y) => (
+      <span class="abs rule" aria-hidden="true" style={`--l:${LIST.ruleL};--t:${y - 0.5};--w:${LIST.ruleR - LIST.ruleL};--h:1;--ax:960`} />
+    ))
+  }
+</section>
+
+<script>
+  // one industry at a time: moves on every 4 s; hovering or clicking a name shows
+  // it; waits while the mouse or keyboard is on the photo or the list
+  const AUTO_MS = 4000;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-industries]')) {
+    const shots = [...root.querySelectorAll<HTMLElement>('[data-shot]')];
+    const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let held = false;
+    let timer = 0;
+
+    const show = (n: number) => {
+      current = (n + picks.length) % picks.length;
+      shots.forEach((s, i) => s.toggleAttribute('data-on', i === current));
+      picks.forEach((p, i) => p.setAttribute('aria-pressed', String(i === current)));
+    };
+    const restart = () => {
+      window.clearInterval(timer);
+      if (still) return;
+      timer = window.setInterval(() => {
+        if (!held && !document.hidden) show(current + 1);
+      }, AUTO_MS);
+    };
+
+    picks.forEach((p, i) => {
+      p.addEventListener('mouseenter', () => show(i));
+      p.addEventListener('click', () => {
+        show(i);
+        restart();
+      });
+    });
+    for (const el of [root.querySelector('.box'), root.querySelector('.list')]) {
+      el?.addEventListener('pointerenter', () => (held = true));
+      el?.addEventListener('pointerleave', () => (held = false));
+      el?.addEventListener('focusin', () => (held = true));
+      el?.addEventListener('focusout', () => (held = false));
+    }
+    restart();
+  }
+</script>
+
+<style>
+  .industries {
+    background: #fff;
+  }
+  /* lime everywhere except the white corner cut at the bottom right */
+  .field {
+    background: var(--lime);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(638.94 * var(--u)),
+      calc(100% - 336.06 * var(--u)) 100%,
+      0 100%
+    );
+  }
+
+  .head {
+    margin: 0;
+    font-weight: 500;
+    color: var(--navy);
+  }
+  .lead {
+    margin: 0;
+    color: #606060;
+  }
+
+  .box {
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--r-panel);
+    background: #606060;
+  }
+  .box :global(.shot) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity 700ms var(--ease-out),
+      transform 1400ms var(--ease-out);
+  }
+  /* the home photo's tint, laid over every photo to match the site's tone (owner) */
+  .box :global(.tint) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .box :global(.shot[data-on]) {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* the shown name in navy, the rest greyed out; hover makes a name a little darker */
+  .pick {
+    --asc: 0.73;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    color: var(--navy);
+    text-align: left;
+  }
+  .pick .line {
+    /* 0.6 keeps the other names readable (3:1 for large text) */
+    opacity: 0.6;
+    transition: opacity 300ms var(--ease-out);
+  }
+  .pick[aria-pressed='true'] .line {
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pick:hover .line {
+      opacity: 0.8;
+    }
+    .pick[aria-pressed='true']:hover .line {
+      opacity: 1;
+    }
+  }
+
+  .rule {
+    background: var(--navy);
+    min-height: 1px;
+  }
+
+  /* phone: heading, lead, photo, then the list, one under the other.
+     The lime field keeps its white corner cut at the bottom right. */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .industries {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(220 * var(--u));
+    }
+    .field {
+      z-index: -1;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 220 * var(--u)), calc(100% - 200 * var(--u)) 100%, 0 100%);
+    }
+    .head {
+      padding: calc(110 * var(--u)) var(--side) 0;
+      font-size: calc(46 * var(--u));
+      line-height: 1.15;
+      /* centred on phones (owner, 13 Dec 2026) */
+      text-align: center;
+      text-wrap: balance;
+    }
+    .lead {
+      padding: calc(22 * var(--u)) var(--side) 0;
+      font-size: calc(25 * var(--u));
+      line-height: 1.4;
+    }
+    .box {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: auto;
+      height: auto;
+      aspect-ratio: 734 / 718;
+      margin: calc(56 * var(--u)) var(--side) 0;
+    }
+    .list {
+      margin: calc(40 * var(--u)) var(--side) 0;
+    }
+    .pick {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 100%;
+      height: auto;
+      display: block;
+      min-height: 44px;
+      padding: calc(22 * var(--u)) 0;
+      font-size: calc(34 * var(--u));
+      line-height: 1.15;
+      text-align: center;
+    }
+    .list li + li .pick {
+      border-top: 1px solid var(--navy);
+    }
+    .rule {
+      display: none;
+    }
+  }
+</style>

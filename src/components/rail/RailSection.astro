@@ -1,0 +1,135 @@
+---
+// The cloth rail, brought over as built in client-website (localhost:3300/pieces).
+// It loads when it scrolls into view, so the page above stays fast.
+// Its text follows the site's type (owner, 14 Nov 2026).
+import './rail.css';
+import ClothingRailHeroDemo from './rail-demo';
+---
+
+<section class="rail-screen" aria-label="On the rail">
+  <ClothingRailHeroDemo client:visible />
+</section>
+
+<style>
+  .rail-screen {
+    position: relative;
+    background: var(--mist);
+    color: var(--navy);
+  }
+  /* one screen; the heading starts below the navigation bar, like the card stack */
+  .rail-screen :global([data-rail-demo]) {
+    height: 100svh;
+    min-height: 0;
+    align-items: flex-start;
+    padding-top: calc(160 * var(--u));
+    overflow: hidden;
+  }
+  /* heading: like the site's section headings (56, Neue Montreal Medium, navy) */
+  .rail-screen :global(.rail-eyebrow) {
+    margin: 0;
+    font-weight: 500;
+    /* same size as "See your design on our fabrics" (owner, 13 Dec 2026) */
+    font-size: calc(80 * var(--u));
+    line-height: 1.2;
+    color: var(--navy);
+  }
+  /* tighter block under the rail, so the pieces can be bigger */
+  .rail-screen :global(div:has(> .rail-caption)) {
+    gap: calc(14 * var(--u));
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  /* piece name and description: Telegraf, small, so the pieces lead (owner) */
+  .rail-screen :global(.rail-caption) {
+    min-height: 0;
+  }
+  /* desktop: room for the name and the one-line description at all times, so
+     "request a sample" stays in one place whether a piece is chosen or not */
+  @media (min-width: 1200px), (min-width: 768px) and (orientation: landscape) {
+    .rail-screen :global(.rail-caption) {
+      min-height: calc(59 * var(--u));
+    }
+  }
+  .rail-screen :global(.rail-name) {
+    margin: 0;
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    font-size: calc(28 * var(--u));
+    letter-spacing: -0.009em;
+    line-height: 1.1;
+    color: var(--navy);
+  }
+  .rail-screen :global(.rail-desc) {
+    max-width: calc(1200 * var(--u));
+    margin-top: calc(6 * var(--u));
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+    font-size: calc(18 * var(--u));
+    line-height: 1.2;
+    color: #606060;
+  }
+  /* button: the site's standard pill and hover */
+  .rail-screen :global(.rail-cta) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-block;
+    padding: calc(10 * var(--u)) calc(30 * var(--u));
+    border: calc(2 * var(--u)) solid var(--navy);
+    border-radius: var(--r-pill);
+    color: var(--navy);
+    font-size: calc(23.79 * var(--u));
+    line-height: 1.1;
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out);
+  }
+  .rail-screen :global(.rail-cta-fill) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--navy);
+    border-radius: inherit;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 420ms var(--ease-out);
+  }
+  .rail-screen :global(.rail-cta-text) {
+    transition: color 260ms var(--ease-out);
+  }
+  .rail-screen :global(.rail-cta:active) {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rail-screen :global(.rail-cta:hover .rail-cta-fill) {
+      transform: scaleX(1);
+    }
+    .rail-screen :global(.rail-cta:hover .rail-cta-text) {
+      color: var(--lime);
+    }
+  }
+
+  /* phone: words a little larger so they stay readable */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .rail-screen :global(.rail-eyebrow) {
+      font-size: clamp(36px, 9vw, 56px);
+      line-height: 1.15;
+      /* left, in line with "See your design on our fabrics" (owner, 13 Dec 2026) */
+      align-self: stretch;
+      text-align: left;
+      margin-left: -4px;
+    }
+    .rail-screen :global(.rail-name) {
+      font-size: calc(32 * var(--u));
+    }
+    .rail-screen :global(.rail-desc) {
+      font-size: calc(24 * var(--u));
+      max-width: none;
+    }
+    .rail-screen :global(.rail-cta) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: calc(26 * var(--u));
+      padding: calc(16 * var(--u)) calc(34 * var(--u));
+      border-width: calc(3 * var(--u));
+    }
+  }
+</style>

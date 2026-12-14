@@ -1,0 +1,520 @@
+---
+// Site footer, from the parked preview (owner approved 14 Nov 2026). One screen tall.
+// Its rounded top overlaps the end of the section above, so that section's colour
+// shows in the corners.
+import logo from '../assets/ank-logo.svg?raw';
+
+// the big faded mark: the logo's own paths, with the clip box left out
+const mark = logo
+  .replace(/<clipPath[\s\S]*?<\/clipPath>/, '')
+  .replace(/ clip-path="url\(#clip_1\)"/, '')
+  .replace(/<svg /, '<svg class="mark-svg" aria-hidden="true" ');
+
+const people = [
+  { name: 'Amit Shah', tel: '+91 92233 19232', email: 'ankdsyns@gmail.com' },
+  { name: 'Aaditya Shah', tel: '+91 98707 23450', email: 'ankdsyns@yahoo.co.in' },
+];
+// these show once they have a real address (owner to send)
+const INSTAGRAM = '';
+const PRIVACY = '';
+const TERMS = '';
+const ADDRESS = 'Shree Rajlaxmi Complex, M-Building, Second Floor, Gala No. 213/214/215, Kalher, Bhiwandi 421302';
+// exact factory pin (owner, 12 Dec 2026): opens Google Maps directions to it
+const MAP = 'https://www.google.com/maps/dir/?api=1&destination=19.241976,73.019630';
+---
+
+<footer class="foot">
+  <h2 class="f-at statement" style="--x:170;--y:110">We manufacture what<br />the fashion imagines.</h2>
+
+  <nav class="f-at" style="--x:960;--y:116;--ax:960" aria-label="Footer">
+    <ul class="links nav-links" role="list">
+      <li><a href="/capabilities/"><svg class="f-arrow-in" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg>our capabilities</a></li>
+      <li><a href="/about/"><svg class="f-arrow-in" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg>about our company</a></li>
+      <li><a href="/contact/"><svg class="f-arrow-in" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg>start your order</a></li>
+    </ul>
+  </nav>
+
+  <address class="f-at contacts" style="--x:1400;--y:110;--ax:1756">
+    {
+      people.map((p) => (
+        <div class="person">
+          <p class="label">{p.name}</p>
+          <p class="info">
+            <span class="tel-row">
+              <a class="wa" href={`https://wa.me/${p.tel.replace(/\D/g, '')}`} target="_blank" rel="noopener" aria-label={`Message ${p.name} on WhatsApp`}>
+                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.62-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"></path></svg>
+              </a>
+              <a href={`tel:${p.tel.replace(/\s/g, '')}`}>{p.tel}</a>
+            </span>
+            <br />
+            <span class="tel-row">
+              <a class="wa" href={`mailto:${p.email}`} aria-label={`Email ${p.name}`}>
+                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"></path></svg>
+              </a>
+              <a href={`mailto:${p.email}`}>{p.email}</a>
+            </span>
+          </p>
+        </div>
+      ))
+    }
+    {INSTAGRAM && (
+    <div class="social">
+      <a href={INSTAGRAM} target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"></path></svg>
+      </a>
+    </div>
+    )}
+  </address>
+
+  <address class="f-at factory" style="--x:170;--y:310">
+    <p class="label">visit us</p>
+    <div class="visit">
+      <div class="social">
+        <a class="pin-btn" href={MAP} target="_blank" rel="noopener" aria-label="Directions to the factory on Google Maps">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"></path></svg>
+        </a>
+      </div>
+      <p class="info">
+        <a href={MAP} target="_blank" rel="noopener">
+          Shree Rajlaxmi Complex, M-Building, Second Floor,<br />Gala No. 213/214/215, Kalher, Bhiwandi 421302
+        </a>
+      </p>
+    </div>
+  </address>
+
+  <!-- hairline with the same slant as the lime navigation bar -->
+  <svg class="rule" viewBox="0 0 1920 810" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 560 H560 L621 480 H1920"></path>
+  </svg>
+  <div class="f-at" style="--x:170;--y:466">
+    <p class="small">© 2026 ank. All rights reserved.</p>
+    <p class="small">made by <a href="https://freskostudio.com" target="_blank" rel="noopener">Fresko Studio</a></p>
+  </div>
+  <ul class="f-at links legal" role="list" style="--x:960;--y:506;--ax:960">
+    {PRIVACY && <li><a href={PRIVACY}>privacy policy</a></li>}
+    {TERMS && <li><a href={TERMS}>terms of use</a></li>}
+  </ul>
+
+  <div class="mark" set:html={mark} />
+</footer>
+
+<script>
+  // the big mark rises once when the footer comes into view
+  for (const f of document.querySelectorAll<HTMLElement>('.foot')) {
+    new IntersectionObserver(
+      (entries, o) => {
+        if (entries[0].isIntersecting) {
+          f.classList.add('in');
+          o.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    ).observe(f);
+  }
+</script>
+
+<style>
+  .foot {
+    --soft: #a3a5b0;
+    position: relative;
+    z-index: 2;
+    /* three quarters of a screen (owner, 14 Nov 2026) */
+    height: calc(810 * var(--u));
+    overflow: hidden;
+    background: var(--navy);
+    color: var(--mist);
+    /* straight top edge (owner, 17 Nov 2026; was rounded, tucked under the section above) */
+  }
+  .foot a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .foot p {
+    margin: 0;
+  }
+  .f-at {
+    position: absolute;
+    left: calc(var(--cx) + var(--x) * var(--u) + (var(--ax, var(--x)) / 960 - 1) * var(--cx));
+    top: calc(var(--y) * var(--u));
+    margin: 0;
+  }
+
+  .statement {
+    color: var(--lime);
+    font-weight: 500;
+    font-size: calc(72 * var(--u));
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: calc(22 * var(--u));
+  }
+  .links a {
+    position: relative;
+    display: inline-block;
+    font-size: calc(28 * var(--u));
+    line-height: 1;
+    padding-bottom: calc(4 * var(--u));
+  }
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(2 * var(--u));
+    background: var(--lime);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms var(--ease-out);
+  }
+  .links a:focus-visible::after {
+    transform: scaleX(1);
+  }
+  /* hover same as the menu (owner, 20 Nov 2026): the word slides right and an
+     arrow slides in before it; no underline */
+  .nav-links a {
+    transition: transform 350ms var(--ease-out);
+  }
+  .nav-links a::after {
+    display: none;
+  }
+  .f-arrow-in {
+    position: absolute;
+    left: -1.15em;
+    top: 50%;
+    width: 0.95em;
+    height: 0.95em;
+    margin-top: calc(-2 * var(--u));
+    opacity: 0;
+    transform: translate(-0.3em, -50%);
+    transition:
+      opacity 350ms var(--ease-out),
+      transform 350ms var(--ease-out);
+  }
+  .nav-links a:focus-visible {
+    transform: translateX(1.2em);
+  }
+  .nav-links a:focus-visible .f-arrow-in {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-links a:hover {
+      transform: translateX(1.2em);
+    }
+    .nav-links a:hover .f-arrow-in {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+  .legal {
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: calc(40 * var(--u));
+  }
+  .legal a {
+    font-size: calc(22 * var(--u));
+    color: var(--soft);
+  }
+
+  .label {
+    margin-bottom: calc(14 * var(--u)) !important;
+    color: var(--lime);
+    font-size: calc(22 * var(--u));
+  }
+  address {
+    font-style: normal;
+  }
+  .info {
+    margin-bottom: calc(32 * var(--u)) !important;
+    font-size: calc(28 * var(--u));
+    line-height: 1.3;
+  }
+  .info a,
+  .small a {
+    text-decoration: underline;
+    text-decoration-thickness: calc(1.5 * var(--u));
+    text-underline-offset: calc(6 * var(--u));
+    text-decoration-color: rgb(240 242 241 / 0.4);
+    transition:
+      color 260ms var(--ease-out),
+      text-decoration-color 260ms var(--ease-out);
+  }
+
+  .social {
+    display: flex;
+    gap: calc(16 * var(--u));
+  }
+  /* WhatsApp icon before each number and a mail icon before each email, lined up (owner, 13 Dec 2026); was: WhatsApp icon after each number: opens a chat with that person (owner, 12 Dec 2026) */
+  .tel-row {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+  }
+  .info a.wa {
+    display: inline-grid;
+    place-items: center;
+    text-decoration: none;
+    color: #fff;
+    transition: transform 160ms var(--ease-out), opacity 260ms var(--ease-out);
+  }
+  .wa svg {
+    width: 1.05em;
+    height: 1.05em;
+  }
+  .wa:active {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .info a.wa:hover {
+      opacity: 0.75;
+    }
+  }
+  /* map pin beside the factory address: opens directions in Google Maps */
+  .visit {
+    display: flex;
+    align-items: center;
+    gap: calc(24 * var(--u));
+  }
+  .visit .info {
+    margin-bottom: 0 !important;
+  }
+  /* pin hover: the lime fill appears (fades in) instead of growing (owner, 12 Dec 2026) */
+  .social a.pin-btn::before {
+    transform: none;
+    opacity: 0;
+    transition: opacity 320ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .social a.pin-btn:hover::before {
+      opacity: 1;
+    }
+  }
+  .social a {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    width: calc(64 * var(--u));
+    height: calc(64 * var(--u));
+    border: calc(2 * var(--u)) solid var(--mist);
+    border-radius: var(--r-pill);
+    transition:
+      color 260ms var(--ease-out),
+      border-color 260ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .social a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--lime);
+    border-radius: inherit;
+    transform: scale(0);
+    transition: transform 420ms var(--ease-out);
+  }
+  .social a:active {
+    transform: scale(0.97);
+  }
+  .social svg {
+    width: calc(28 * var(--u));
+    height: calc(28 * var(--u));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .links a:hover::after {
+      transform: scaleX(1);
+    }
+    .info a:hover,
+    .small a:hover {
+      color: var(--lime);
+      text-decoration-color: var(--lime);
+    }
+    .social a:hover {
+      color: var(--navy);
+      border-color: var(--lime);
+    }
+    .social a:hover::before {
+      transform: scale(1);
+    }
+  }
+
+  .rule {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .rule path {
+    fill: none;
+    stroke: rgb(240 242 241 / 0.22);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .small {
+    font-size: calc(22 * var(--u));
+    color: var(--soft);
+    line-height: 1.6;
+  }
+  .small a {
+    color: var(--mist);
+  }
+
+  .mark {
+    position: absolute;
+    left: calc(var(--cx) + 170 * var(--u) + (170 / 960 - 1) * var(--cx));
+    /* whole mark visible, resting on the bottom edge (owner: it was cut) */
+    top: calc(630 * var(--u));
+    width: calc(578 * var(--u));
+  }
+  .mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .mark :global(path) {
+    fill: rgb(240 242 241 / 0.07);
+  }
+  .mark :global(path[fill='#a50808']) {
+    fill: rgb(165 8 8 / 0.35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mark {
+      opacity: 0;
+      transform: translateY(calc(160 * var(--u)));
+      transition:
+        transform 1400ms var(--ease-out),
+        opacity 900ms var(--ease-out);
+    }
+    .foot.in .mark {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* phone: everything in one column, the faded mark at the bottom */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .foot {
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: calc(110 * var(--u)) var(--side) 0;
+    }
+    .f-at {
+      position: static;
+    }
+    .statement {
+      font-size: calc(58 * var(--u));
+    }
+    nav.f-at {
+      margin-top: calc(70 * var(--u));
+    }
+    .links {
+      gap: calc(26 * var(--u));
+    }
+    .links a {
+      font-size: calc(32 * var(--u));
+    }
+    .contacts,
+    .factory {
+      margin-top: calc(70 * var(--u));
+    }
+    .label {
+      font-size: calc(24 * var(--u));
+    }
+    .info {
+      font-size: calc(30 * var(--u));
+    }
+    /* phone: the two people side by side (owner, 13 Dec 2026) */
+    .contacts {
+      align-self: stretch;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: calc(24 * var(--u));
+    }
+    .contacts .info {
+      font-size: calc(26 * var(--u));
+    }
+    /* equal space between every footer block on phones (owner, 13 Dec 2026):
+       the contact rows' tap areas reach 21px below the words, so the address
+       starts that much closer */
+    /* white words match the email size on phones; "Visit us" capitalised (owner, 13 Dec 2026) */
+    .links a,
+    .factory .info {
+      font-size: calc(26 * var(--u));
+    }
+    /* contacts: no underline on phones (owner, 13 Dec 2026); the WhatsApp
+       icon opens WhatsApp, the number dials, the email opens mail */
+    .contacts .info a {
+      text-decoration: none;
+    }
+    .factory .label::first-letter {
+      text-transform: uppercase;
+    }
+    .contacts + .factory,
+    .contacts ~ .factory {
+      margin-top: calc(70 * var(--u) - 21px);
+    }
+    .social a {
+      width: calc(80 * var(--u));
+      height: calc(80 * var(--u));
+      border-width: calc(3 * var(--u));
+    }
+    .social svg {
+      width: calc(36 * var(--u));
+      height: calc(36 * var(--u));
+    }
+    .rule {
+      display: none;
+    }
+    .foot > div.f-at {
+      order: 2;
+      margin-top: calc(58 * var(--u));
+      padding-top: calc(40 * var(--u));
+      border-top: 1px solid rgb(240 242 241 / 0.22);
+      align-self: stretch;
+    }
+    .legal {
+      order: 1;
+      margin-top: calc(10 * var(--u));
+      gap: calc(44 * var(--u));
+    }
+    .legal a,
+    .small {
+      font-size: calc(24 * var(--u));
+    }
+    /* finger-sized tap areas: each link's touch area reaches past its words */
+    .links a,
+    .info a,
+    .small a {
+      position: relative;
+    }
+    .links a::before,
+    .info a::before,
+    .small a::before {
+      content: '';
+      position: absolute;
+      inset: -12px -4px;
+    }
+    .mark {
+      order: 3;
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 80%;
+      margin-top: calc(70 * var(--u));
+      margin-bottom: calc(-6 * var(--u));
+    }
+  }
+</style>

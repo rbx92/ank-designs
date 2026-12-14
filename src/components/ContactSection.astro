@@ -1,0 +1,430 @@
+---
+// Contact page, from the approved preview (owner, 14 Nov 2026). One screen.
+// The form has no place to send to yet: a form service gets connected before launch.
+---
+
+<section class="stage contact" aria-labelledby="contact-title">
+  <h1 id="contact-title" class="abs title" style="--l:170;--t:210;--w:760;--h:220">Ready to start<br />your order?</h1>
+  <p class="abs lead" style="--l:170;--t:450;--w:700;--h:90">
+    Tell us about your T-shirt collection, quantities and timeline, and we’ll come back with a plan and a quote.
+  </p>
+
+  <div class="abs call" style="--l:170;--t:730;--w:620;--h:220" aria-labelledby="call-title">
+    <h2 id="call-title">Book a call</h2>
+    <p>A 30-minute call to plan your collection</p>
+    <!-- the whole bar opens a WhatsApp chat with Amit (owner, 20 Nov 2026) -->
+    <a class="person" href="https://wa.me/919223319232" target="_blank" rel="noopener">
+      <span class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"></path></svg>
+      </span>
+      <span class="who"><b>Amit</b><span>+91 92233 19232</span></span>
+      <span class="go" aria-hidden="true">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></svg>
+      </span>
+    </a>
+  </div>
+
+  <form class="abs card" style="--l:890;--t:160;--w:866;--h:830;--ax:1756" novalidate data-contact>
+    <div class="field"><label for="c-name">Full name*</label><input id="c-name" name="name" autocomplete="name" required /></div>
+    <div class="field"><label for="c-email">Email*</label><input id="c-email" name="email" type="email" autocomplete="email" required /></div>
+    <div class="field"><label for="c-brand">Brand or company</label><input id="c-brand" name="brand" autocomplete="organization" /></div>
+    <div class="field"><label for="c-msg">What would you like us to make?</label><textarea id="c-msg" name="message"></textarea></div>
+    <!-- spam trap: people never see or fill this -->
+    <input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="send" type="submit"><span class="send-fill" aria-hidden="true"></span><span class="send-text">send message</span></button>
+    <p class="status" role="status" aria-live="polite" hidden></p>
+    <label class="agree"><input type="checkbox" name="updates" /> I agree to receive updates from ank</label>
+    <p class="alt">Prefer email? <a href="mailto:ankdsyns@gmail.com">ankdsyns@gmail.com</a></p>
+  </form>
+</section>
+
+<script>
+  // Web3Forms access key for ankdsyns@gmail.com (safe to be public: it can only
+  // send messages to that inbox). Empty = fall back to the visitor's email app.
+  const WEB3FORMS_KEY = '7663afa4-c55e-4a0c-babe-a60a7bc56c50';
+  const MAIL_TO = 'ankdsyns@gmail.com';
+
+  // checks the two required fields; errors show only when something is wrong
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-contact]')) {
+    const check = (input: HTMLInputElement) => {
+      const field = input.closest('.field')!;
+      field.querySelector('.err')?.remove();
+      const empty = !input.value.trim();
+      const badMail = input.type === 'email' && !empty && !input.checkValidity();
+      const msg = empty ? (input.type === 'email' ? 'Enter your email' : 'Enter your name') : badMail ? 'Check this email' : '';
+      field.classList.toggle('bad', !!msg);
+      if (msg) {
+        const s = document.createElement('span');
+        s.className = 'err';
+        s.textContent = msg;
+        field.append(s);
+      }
+      return !msg;
+    };
+    const required = [...form.querySelectorAll<HTMLInputElement>('input[required]')];
+    required.forEach((i) => i.addEventListener('input', () => i.closest('.field')!.classList.contains('bad') && check(i)));
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!required.map(check).every(Boolean)) return;
+      const d = new FormData(form);
+      const v = (k: string) => String(d.get(k) ?? '').trim();
+      if (d.get('botcheck')) return;
+      const send = form.querySelector<HTMLButtonElement>('.send')!;
+      const label = send.querySelector('.send-text')!;
+      const status = form.querySelector<HTMLElement>('.status')!;
+      const say = (text: string, bad = false) => {
+        status.textContent = text;
+        status.classList.toggle('bad', bad);
+        status.hidden = false;
+      };
+      // without a key yet, the visitor's own email app opens with the message filled in
+      if (!WEB3FORMS_KEY) {
+        const body = [`Name: ${v('name')}`, `Email: ${v('email')}`, `Brand or company: ${v('brand')}`, '', v('message'), '', `Updates from ank: ${d.get('updates') ? 'yes' : 'no'}`].join('\n');
+        window.location.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent(`Order enquiry from ${v('name')}`)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+      send.disabled = true;
+      label.textContent = 'sending…';
+      status.hidden = true;
+      try {
+        // Web3Forms emails the message straight to the ank inbox
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `Order enquiry from ${v('name')}`,
+            from_name: 'ank website',
+            replyto: v('email'),
+            name: v('name'),
+            email: v('email'),
+            'brand or company': v('brand') || '-',
+            message: v('message') || '-',
+            'updates from ank': d.get('updates') ? 'yes' : 'no',
+          }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.success) throw new Error();
+        form.reset();
+        label.textContent = 'message sent';
+        say('Thank you. We will get back to you soon.');
+        setTimeout(() => {
+          label.textContent = 'send message';
+          send.disabled = false;
+        }, 4000);
+      } catch {
+        label.textContent = 'send message';
+        send.disabled = false;
+        say(`Could not send. Please email us at ${MAIL_TO}`, true);
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    background: var(--mist);
+  }
+  .title {
+    margin: 0;
+    font-weight: 500;
+    font-size: calc(94 * var(--u));
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    margin: 0;
+    font-size: calc(30 * var(--u));
+    line-height: 1.4;
+    color: #606060;
+  }
+
+  .call h2 {
+    margin: 0 0 calc(10 * var(--u));
+    font-weight: 500;
+    font-size: calc(36 * var(--u));
+  }
+  .call p {
+    margin: 0 0 calc(28 * var(--u));
+    font-size: calc(24 * var(--u));
+    color: #606060;
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: calc(24 * var(--u));
+    padding: calc(16 * var(--u)) calc(24 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+    border-radius: var(--r-pill);
+    background: var(--lime);
+    color: var(--navy);
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out);
+  }
+  .person:active {
+    transform: scale(0.98);
+  }
+  .avatar,
+  .go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--lime);
+  }
+  .avatar {
+    width: calc(96 * var(--u));
+    height: calc(96 * var(--u));
+  }
+  .avatar svg {
+    width: 45%;
+    height: 45%;
+  }
+  .who {
+    flex: 1;
+  }
+  .who b {
+    display: block;
+    font-weight: 500;
+    font-size: calc(26 * var(--u));
+  }
+  .who span {
+    font-size: calc(22 * var(--u));
+    color: #4c5a1e;
+  }
+  .go {
+    width: calc(64 * var(--u));
+    height: calc(64 * var(--u));
+    transition: transform 360ms var(--ease-out);
+  }
+  .go svg {
+    width: calc(26 * var(--u));
+    height: calc(26 * var(--u));
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: calc(56 * var(--u)) calc(76 * var(--u));
+    border-radius: var(--r-panel);
+    background: #fff;
+  }
+  .card > * {
+    flex: none;
+  }
+  .field {
+    position: relative;
+    margin-bottom: calc(36 * var(--u));
+  }
+  .field label {
+    display: block;
+    margin-bottom: calc(10 * var(--u));
+    font-size: calc(24 * var(--u));
+    color: #606060;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: calc(8 * var(--u)) 0 calc(12 * var(--u));
+    border: 0;
+    border-bottom: calc(1.5 * var(--u)) solid #c9cbd0;
+    background: none;
+    font-size: calc(28 * var(--u));
+    color: var(--navy);
+    outline: none;
+    resize: none;
+  }
+  .field textarea {
+    height: calc(80 * var(--u));
+    /* scrolling to the end of the text doesn't carry on into the page */
+    overscroll-behavior: contain;
+  }
+  .field::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(2 * var(--u));
+    background: var(--navy);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms var(--ease-out);
+  }
+  .field:focus-within::after {
+    transform: scaleX(1);
+  }
+  .field:global(.bad)::after {
+    transform: scaleX(1);
+    background: var(--red);
+  }
+  .field :global(.err) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: calc(20 * var(--u));
+    color: var(--red);
+  }
+
+  /* the site's pill, filled: navy with lime text; lime sweeps in on hover */
+  .send {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: calc(80 * var(--u));
+    border: calc(2 * var(--u)) solid var(--navy);
+    border-radius: var(--r-pill);
+    background: var(--navy);
+    color: var(--lime);
+    font-size: calc(28 * var(--u));
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-out),
+      color 260ms var(--ease-out);
+  }
+  .send-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--lime);
+    border-radius: inherit;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms var(--ease-out);
+  }
+  .send:active {
+    transform: scale(0.97);
+  }
+
+  .trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .status {
+    margin: calc(20 * var(--u)) 0 0;
+    font-size: calc(22 * var(--u));
+    color: var(--navy);
+  }
+  .status:global(.bad) {
+    color: var(--red);
+  }
+  .send:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+  .agree {
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--u));
+    margin-top: calc(28 * var(--u));
+    font-size: calc(22 * var(--u));
+    color: #606060;
+    cursor: pointer;
+  }
+  .agree input {
+    width: calc(30 * var(--u));
+    height: calc(30 * var(--u));
+    margin: 0;
+    accent-color: var(--navy);
+  }
+  .alt {
+    margin: auto 0 0;
+    padding-top: calc(24 * var(--u));
+    font-size: calc(26 * var(--u));
+  }
+  .alt a {
+    color: var(--navy);
+    text-underline-offset: calc(6 * var(--u));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .person:hover .go {
+      transform: translateX(calc(6 * var(--u)));
+    }
+    .send:hover {
+      color: var(--navy);
+    }
+    .send:hover .send-fill {
+      transform: scaleX(1);
+    }
+    .alt a:hover {
+      color: #4c5a1e;
+    }
+  }
+
+  /* phone: title and lead, then the form, then the call card; the page scrolls */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .contact {
+      display: flex;
+      flex-direction: column;
+      padding: calc(190 * var(--u)) var(--side) calc(150 * var(--u));
+    }
+    .contact > .abs {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: auto;
+      height: auto;
+    }
+    .title {
+      font-size: calc(68 * var(--u));
+    }
+    .lead {
+      margin-top: calc(24 * var(--u));
+      font-size: calc(28 * var(--u));
+    }
+    .card {
+      order: 1;
+      margin-top: calc(56 * var(--u));
+      padding: calc(50 * var(--u)) calc(40 * var(--u));
+    }
+    .call {
+      order: 2;
+      margin-top: calc(70 * var(--u));
+    }
+    .field label {
+      font-size: calc(26 * var(--u));
+    }
+    /* 16 px or more, so phones don't zoom in when a field is tapped */
+    .field input,
+    .field textarea {
+      font-size: max(16px, calc(30 * var(--u)));
+    }
+    .field textarea {
+      height: calc(140 * var(--u));
+    }
+    .field :global(.err) {
+      font-size: calc(22 * var(--u));
+    }
+    .send {
+      height: calc(96 * var(--u));
+      font-size: calc(30 * var(--u));
+      border-width: calc(3 * var(--u));
+    }
+    .agree {
+      font-size: calc(24 * var(--u));
+    }
+    .agree input {
+      width: calc(36 * var(--u));
+      height: calc(36 * var(--u));
+    }
+    .alt {
+      font-size: calc(26 * var(--u));
+    }
+    .call h2 {
+      font-size: calc(40 * var(--u));
+    }
+    .call p {
+      font-size: calc(26 * var(--u));
+    }
+    .who b {
+      font-size: calc(30 * var(--u));
+    }
+    .who span {
+      font-size: calc(26 * var(--u));
+    }
+  }
+</style>

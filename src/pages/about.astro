@@ -1,0 +1,440 @@
+---
+// About our company (owner, 13 Dec 2026). No artboard in the design file, so it is laid out
+// from the site's own look: mist, lime and navy, Neue Montreal headings, Telegraf text,
+// the value illustrations from the home page. Words are the client's, as given.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { Image } from 'astro:assets';
+import quality from '../assets/illus-quality.svg?raw';
+import integrity from '../assets/illus-integrity.svg?raw';
+import partnership from '../assets/illus-partnership.svg?raw';
+
+// founder portrait: drop it into src/assets/about/ (any jpg, png or webp)
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/about/*.{jpg,jpeg,png,webp}', { eager: true });
+const portrait = Object.values(photos)[0]?.default;
+
+const journey = [
+  {
+    when: '1995',
+    title: 'Folios',
+    text: 'With this experience and the confidence to venture out on his own, he founded Folios in 1995. While the brand found early success in the market, the challenges of managing sales and collections led him to rethink his direction. Recognising where he could create greater long-term value, he made a conscious decision to shift his focus from selling to manufacturing.',
+  },
+  {
+    when: '1997',
+    title: 'ANK, with 4 machines',
+    text: 'This decision laid the foundation for ANK in 1997.',
+  },
+  {
+    when: 'Today',
+    title: '56 machines',
+    text: 'What began as a modest manufacturing unit with just four machines has, over nearly three decades, grown into a 56-machine manufacturing facility. The journey has been one of gradual growth, continuous learning and, above all, consistency in the way business is conducted.',
+  },
+];
+
+const principles = [
+  { name: 'Values', svg: quality },
+  { name: 'Ethics', svg: integrity },
+  { name: 'Loyalty', svg: partnership },
+];
+---
+
+<Base title="About our company | ANK - Knitwear Manufacturer in India" description="Built on experience. Driven by values. The story of ANK and its founder, Amit Shah.">
+  <SiteHeader label="about us" centred />
+  <main class="about-page">
+    <!-- 1. who we are: headline, the start of the story, the founder -->
+    <section class="intro" aria-labelledby="about-title">
+      <div class="intro-text">
+        <h1 id="about-title">
+          <span class="l1">Built on Experience.</span>
+          <span class="l2">Driven by Values.</span>
+        </h1>
+        <p class="lead">
+          Amit Shah began his professional journey in the world of retail, working in sales with some of
+          India’s well-known fashion and lifestyle establishments, including Benzer, Sheetal and Vama.
+          These early experiences gave him a valuable understanding of the fashion business, customer
+          expectations and, most importantly, what it takes to build and sustain a brand.
+        </p>
+      </div>
+      <figure class="founder">
+        <div class="portrait">
+          {portrait ? (
+            <Image src={portrait} alt="Amit Shah, founder of ANK" widths={[480, 720, 960]} sizes="(max-width: 767px) 90vw, 34vw" format="webp" quality={82} loading="eager" />
+          ) : (
+            <span class="portrait-empty" aria-hidden="true"></span>
+          )}
+        </div>
+        <figcaption>
+          <strong>Amit Shah</strong>
+          <span>Founder</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. the journey: 1995, 1997, today -->
+    <section class="journey" aria-labelledby="journey-title">
+      <h2 id="journey-title">From four machines to fifty-six</h2>
+      <ol class="steps">
+        {
+          journey.map((s) => (
+            <li class="step">
+              <p class="when">{s.when}</p>
+              <h3>{s.title}</h3>
+              <p class="text">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- 3. what the business stands on -->
+    <section class="values" aria-labelledby="values-title">
+      <h2 id="values-title">Values, ethics and loyalty</h2>
+      <p class="lead">
+        At the heart of Amit’s approach to business are three fundamental principles: values, ethics and
+        loyalty. He firmly believes in putting the brand and its interests before personal
+        considerations, building relationships on trust, and honouring commitments.
+      </p>
+      <ul class="cards" role="list">
+        {
+          principles.map((p) => (
+            <li class="card">
+              <div class="art" aria-hidden="true" set:html={p.svg} />
+              <h3>{p.name}</h3>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="years">
+        <p class="year"><strong>20+</strong><span>years of partnership with several brands</span></p>
+        <p class="year"><strong>10+</strong><span>years as a trusted vendor to multiple businesses</span></p>
+      </div>
+      <p class="note">
+        The lasting partnerships of over 20 years with several brands, along with more than a decade of
+        association as a trusted vendor to multiple businesses, stand as a reflection of this philosophy.
+      </p>
+    </section>
+
+    <!-- 4. his belief -->
+    <section class="belief" aria-labelledby="belief-title">
+      <p class="text">
+        For Amit, manufacturing is not simply about producing garments. It is about understanding the
+        requirements, taking ownership of the responsibility and finding the best possible way to deliver
+        on every commitment.
+      </p>
+      <h2 id="belief-title" class="sr-only">His belief</h2>
+      <blockquote>
+        <p>His belief is simple: do the job right, do it with integrity, and always put the relationship before the transaction.</p>
+      </blockquote>
+    </section>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  /* design px (--u) and side space as on the other pages; text sits on the 168 line */
+  .about-page {
+    --edge: calc(168 * var(--u));
+    color: var(--navy);
+    background: var(--mist);
+  }
+  h1, h2, h3 {
+    margin: 0;
+    font-weight: 500;
+  }
+  .lead, .text, .note, figcaption span, .year span {
+    font-family: 'PP Telegraf', 'PP Neue Montreal', system-ui, sans-serif;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* 1. intro: one screen, words left, founder right */
+  .intro {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(480 * var(--u));
+    gap: calc(120 * var(--u));
+    align-items: center;
+    padding: calc(170 * var(--u)) var(--edge) calc(90 * var(--u));
+  }
+  h1 {
+    font-size: calc(94 * var(--u));
+    line-height: 1.12;
+  }
+  h1 span {
+    display: block;
+  }
+  .intro .lead {
+    margin: calc(48 * var(--u)) 0 0;
+    max-width: calc(880 * var(--u));
+    font-size: calc(28 * var(--u));
+    line-height: 1.55;
+    color: var(--grey);
+  }
+  .founder {
+    margin: 0;
+    position: relative;
+  }
+  /* a lime block behind the portrait, offset to the lower left */
+  .founder::before {
+    content: '';
+    position: absolute;
+    left: calc(-40 * var(--u));
+    bottom: calc(40 * var(--u));
+    width: 60%;
+    height: 55%;
+    border-radius: var(--r-panel);
+    background: var(--lime);
+  }
+  .portrait {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--r-panel);
+    overflow: hidden;
+    background: #6f6f72;
+  }
+  .portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .portrait-empty {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #8a8a8d, #4b4b4f);
+  }
+  figcaption {
+    position: relative;
+    margin-top: calc(22 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
+  }
+  figcaption strong {
+    font-weight: 500;
+    font-size: calc(30 * var(--u));
+  }
+  figcaption span {
+    font-size: calc(22 * var(--u));
+    color: var(--grey);
+  }
+
+  /* 2. journey: navy band, lime years */
+  .journey {
+    background: var(--navy);
+    color: var(--mist);
+    padding: calc(130 * var(--u)) var(--edge);
+  }
+  h2 {
+    font-size: calc(80 * var(--u));
+    line-height: 1.2;
+  }
+  .steps {
+    list-style: none;
+    margin: calc(70 * var(--u)) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(60 * var(--u));
+  }
+  .step {
+    border-top: calc(2 * var(--u)) solid rgb(240 242 241 / 0.3);
+    padding-top: calc(30 * var(--u));
+  }
+  .when {
+    margin: 0;
+    font-size: calc(120 * var(--u));
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--lime);
+  }
+  .step h3 {
+    margin-top: calc(26 * var(--u));
+    font-size: calc(36 * var(--u));
+    line-height: 1.2;
+  }
+  .step .text {
+    margin: calc(16 * var(--u)) 0 0;
+    font-size: calc(22 * var(--u));
+    line-height: 1.55;
+    color: rgb(240 242 241 / 0.78);
+  }
+
+  /* 3. values: mist, three illustrated cards and two figures */
+  .values {
+    padding: calc(140 * var(--u)) var(--edge);
+  }
+  .values .lead {
+    margin: calc(36 * var(--u)) 0 0;
+    max-width: calc(1100 * var(--u));
+    font-size: calc(28 * var(--u));
+    line-height: 1.55;
+    color: var(--grey);
+  }
+  .cards {
+    list-style: none;
+    margin: calc(70 * var(--u)) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(40 * var(--u));
+  }
+  .card {
+    background: #fff;
+    border-radius: var(--r-panel);
+    padding: calc(50 * var(--u)) calc(40 * var(--u)) calc(44 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(30 * var(--u));
+    box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgb(50 52 70 / 0.08);
+  }
+  .card .art {
+    height: calc(220 * var(--u));
+    aspect-ratio: 328 / 249;
+  }
+  .card .art :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .card h3 {
+    font-size: calc(44 * var(--u));
+  }
+  .years {
+    margin-top: calc(90 * var(--u));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(40 * var(--u));
+  }
+  .year {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: calc(26 * var(--u));
+    border-top: calc(2 * var(--u)) solid var(--navy);
+    padding-top: calc(26 * var(--u));
+  }
+  .year strong {
+    font-weight: 500;
+    font-size: calc(140 * var(--u));
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .year span {
+    font-size: calc(26 * var(--u));
+    line-height: 1.35;
+    max-width: calc(320 * var(--u));
+  }
+  .values .note {
+    margin: calc(50 * var(--u)) 0 0;
+    max-width: calc(1100 * var(--u));
+    font-size: calc(24 * var(--u));
+    line-height: 1.55;
+    color: var(--grey);
+  }
+
+  /* 4. belief: lime band, the quote large */
+  .belief {
+    background: var(--lime);
+    color: var(--navy);
+    padding: calc(150 * var(--u)) var(--edge) calc(160 * var(--u));
+  }
+  .belief .text {
+    margin: 0;
+    max-width: calc(1000 * var(--u));
+    font-size: calc(28 * var(--u));
+    line-height: 1.55;
+    color: var(--grey);
+  }
+  blockquote {
+    margin: calc(60 * var(--u)) 0 0;
+    max-width: calc(1500 * var(--u));
+  }
+  blockquote p {
+    margin: 0;
+    font-size: calc(72 * var(--u));
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--navy);
+    text-wrap: balance;
+  }
+
+  /* the one motion moment: the headline rises in once */
+  @media (prefers-reduced-motion: no-preference) {
+    h1 span {
+      animation: rise 1000ms var(--ease-out) 300ms both;
+    }
+    h1 .l2 { animation-delay: 420ms; }
+  }
+  @keyframes rise {
+    from { clip-path: inset(0 0 100% 0); translate: 0 60%; }
+    to { clip-path: inset(0 0 -20% 0); translate: 0 0; }
+  }
+
+  /* phone: one column; 1 design px = 1/720 of the width, side margin --side */
+  @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+    .about-page {
+      --edge: var(--side);
+    }
+    .intro {
+      min-height: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(70 * var(--u));
+      padding: calc(190 * var(--u)) var(--edge) calc(100 * var(--u));
+    }
+    h1 {
+      font-size: calc(72 * var(--u));
+    }
+    .intro .lead,
+    .values .lead,
+    .belief .text {
+      font-size: calc(28 * var(--u));
+      max-width: none;
+    }
+    .founder {
+      width: 82%;
+      margin-left: auto;
+    }
+    .portrait {
+      max-height: none;
+    }
+    figcaption strong { font-size: calc(32 * var(--u)); }
+    figcaption span { font-size: calc(24 * var(--u)); }
+    .journey,
+    .values {
+      padding: calc(110 * var(--u)) var(--edge);
+    }
+    h2 {
+      font-size: clamp(36px, 9vw, 56px);
+      line-height: 1.15;
+    }
+    .steps,
+    .cards,
+    .years {
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(50 * var(--u));
+    }
+    .when { font-size: calc(110 * var(--u)); }
+    .step h3 { font-size: calc(38 * var(--u)); }
+    .step .text { font-size: calc(26 * var(--u)); }
+    .card {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: calc(36 * var(--u));
+      padding: calc(30 * var(--u)) calc(36 * var(--u));
+    }
+    .card .art { height: calc(150 * var(--u)); }
+    .card h3 { font-size: calc(44 * var(--u)); }
+    .year strong { font-size: calc(120 * var(--u)); }
+    .year span { font-size: calc(26 * var(--u)); max-width: none; }
+    .values .note { font-size: calc(26 * var(--u)); max-width: none; }
+    .belief {
+      padding: calc(120 * var(--u)) var(--edge) calc(130 * var(--u));
+    }
+    blockquote p { font-size: calc(52 * var(--u)); }
+  }
+</style>
